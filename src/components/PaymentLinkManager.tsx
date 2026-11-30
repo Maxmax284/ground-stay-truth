@@ -4,14 +4,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Link as LinkIcon, Copy, RefreshCw, Check, Clock, Mail, Bell, MessageCircle, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow, format } from "date-fns";
 import { resolveGuestDisplayName } from "@/lib/guestDisplay";
 import { copyText } from "@/lib/clipboard";
+import { useTranslation } from "react-i18next";
+import { isDepositLink } from "../../supabase/functions/_shared/depositOnly";
 
 
 interface PaymentLinkManagerProps {
@@ -35,9 +35,10 @@ interface LinkRow {
   revoked_at: string | null;
   amount: number;
   currency: string;
+  metadata: unknown;
 }
 
-type CollectKind = "deposit" | "balance" | "full" | "security_deposit";
+type CollectKind = "deposit";
 
 async function callCreate(bookingId: string, regenerate: boolean, collect: CollectKind) {
   const { data: { session } } = await supabase.auth.getSession();
@@ -81,17 +82,15 @@ async function callCreate(bookingId: string, regenerate: boolean, collect: Colle
 
 const COLLECT_LABELS: Record<CollectKind, string> = {
   deposit: "Collect Deposit (default)",
-  balance: "Collect Remaining Balance",
-  full: "Collect Full Payment",
-  security_deposit: "Collect Security Deposit",
 };
 
 export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
   const qc = useQueryClient();
+  const { t } = useTranslation();
   const [lastUrl, setLastUrl] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<Awaited<ReturnType<typeof callCreate>> | null>(null);
   const [copied, setCopied] = useState(false);
-  const [collect, setCollect] = useState<CollectKind>("deposit");
+  const collect: CollectKind = "deposit";
   const [waCopied, setWaCopied] = useState(false);
 
   // Live-safety readiness — mirrors the backend guard so the button reflects
@@ -130,7 +129,7 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
     queryFn: async (): Promise<LinkRow[]> => {
       const { data, error } = await supabase
         .from("payment_links")
-        .select("id, created_at, expires_at, used_at, revoked_at, amount, currency")
+        .select("id, created_at, expires_at, used_at, revoked_at, amount, currency, metadata")
         .eq("booking_id", bookingId)
         .order("created_at", { ascending: false })
         .limit(5);
@@ -208,7 +207,7 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
   };
 
 
-  const active = links?.find((l) => !l.used_at && !l.revoked_at && new Date(l.expires_at).getTime() > Date.now());
+  const active = links?.find((l) => isDepositLink(l.metadata) && !l.used_at && !l.revoked_at && new Date(l.expires_at).getTime() > Date.now());
 
   const buildWhatsAppText = (url: string) => {
     const fmt = (d?: string) => (d ? format(new Date(d), "MMM d, yyyy") : "");
@@ -255,17 +254,9 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
         </div>
       )}
 
-      <div className="space-y-1">
-        <Label className="text-xs">What to collect</Label>
-        <Select value={collect} onValueChange={(v) => setCollect(v as CollectKind)}>
-          <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {(Object.entries(COLLECT_LABELS) as [CollectKind, string][]).map(([v, l]) => (
-              <SelectItem key={v} value={v}>{l}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        {t("payments.receptionSettlement", { defaultValue: "Online payments are for booking deposits only. Settle the remaining balance at reception: cash with no surcharge, or credit card with a 3% surcharge." })}
+      </p>
 
       {lastUrl && lastResult && (
         <div className="rounded-md border border-border bg-muted/40 p-2 space-y-2">
@@ -365,7 +356,7 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
           <p className="text-xs text-muted-foreground">Recent links</p>
           {links.map((l) => {
             const expired = new Date(l.expires_at).getTime() < Date.now();
-            const state = l.revoked_at ? "revoked"
+            const state = !isDepositLink(l.metadata) && !l.used_at ? "reception only" : l.revoked_at ? "revoked"
               : l.used_at ? "used"
               : expired ? "expired" : "active";
             return (

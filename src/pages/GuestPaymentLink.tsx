@@ -11,6 +11,7 @@ import {
   AlertCircle,
   RefreshCw,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { logClientError } from "@/lib/errorLogging";
 
 // Backend-truth statuses returned by guest-payment-link `lookup` action.
@@ -20,6 +21,7 @@ type LookupStatus =
   | "expired"
   | "already_paid"
   | "revoked"
+  | "reception_only"
   | "invalid"
   | "error";
 // Payment status derived from polling the `status` action after checkout.
@@ -62,6 +64,7 @@ function detectInAppBrowser(): { isInApp: boolean; label: string } {
 }
 
 export default function GuestPaymentLink() {
+  const { t } = useTranslation();
   const { token } = useParams<{ token: string }>();
   const [params] = useSearchParams();
   const urlStatus = params.get("status");
@@ -117,6 +120,7 @@ export default function GuestPaymentLink() {
       if (data.status === "ok") setStatus("ok");
       else if (data.status === "expired") setStatus("expired");
       else if (data.status === "already_paid") setStatus("already_paid");
+      else if (data.status === "reception_only") setStatus("reception_only");
       else if (data.status === "revoked") setStatus("revoked");
       else setStatus("invalid");
     } catch (err: any) {
@@ -227,7 +231,8 @@ export default function GuestPaymentLink() {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        setErrorMsg(data.error || "Payment could not be started");
+        if (data.status === "reception_only") setStatus("reception_only");
+        else setErrorMsg(data.message || data.error || "Payment could not be started");
         setSubmitting(false);
       }
     } catch (err: any) {
@@ -376,6 +381,11 @@ export default function GuestPaymentLink() {
             </Button>
           )}
 
+          {status === "reception_only" && (
+            <p className="text-sm text-foreground">
+              {t("payments.receptionSettlement", { defaultValue: "Online payments are for booking deposits only. Settle the remaining balance at reception: cash with no surcharge, or credit card with a 3% surcharge." })}
+            </p>
+          )}
           {status === "expired" && (
             <div className="flex items-start gap-3 p-3 rounded-md bg-muted">
               <Clock className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />

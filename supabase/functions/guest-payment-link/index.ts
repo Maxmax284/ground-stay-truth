@@ -22,6 +22,8 @@ import {
   getCanonicalSiteUrl,
 } from "../_shared/cors.ts";
 
+import { isDepositLink, depositCheckoutAmount } from "../_shared/depositOnly.ts";
+
 const ATTEMPT_CAP = 12; // per-link lifetime cap on resolve attempts
 
 async function sha256Hex(input: string): Promise<string> {
@@ -128,14 +130,21 @@ serve(async (req) => {
       return jsonResponse(req, { error: "booking_missing" }, 404);
     }
 
-    // Each link has a specific bucket (deposit | balance | full | security_deposit).
-    // Block only when THAT bucket has already been settled — not when the booking
-    // simply has other payments recorded against it.
-    const linkCollect = String(((link as any).metadata?.collect) || "deposit");
-    const linkPaymentType: string = ((link as any).metadata?.payment_type)
+    const linkCollect = String(link.metadata?.collect || "deposit");
+    const linkPaymentType = link.metadata?.payment_type
       || (linkCollect === "security_deposit" ? "security_deposit"
-        : linkCollect === "balance" || linkCollect === "full" ? "balance"
-        : "deposit");
+        : linkCollect === "balance" || linkCollect === "full" ? "balance" : "deposit");
+
+    // Stop old balance/full links before lookup or checkout. Keep status/verify
+    // available so payments already made can still reconcile honestly.
+    if (action === "lookup" || action === "checkout") {
+      const { data: policy } = await adminClient.from("policy_settings")
+        .select("value").eq("key", "deposit_percentage").is("property_id", null).maybeSingle();
+      const cap = depositCheckoutAmount(Number(booking.total_price), Number(String(policy?.value ?? "20").replace(/^"|"$/g, "")));
+      if (!isDepositLink(link.metadata) || cap === null || !Number.isFinite(Number(link.amount)) || Number(link.amount) <= 0 || Number(link.amount) > cap) {
+        return jsonResponse(req, { status: "reception_only", error: "deposit_only", message: "Online payments are for booking deposits only. Please settle the remaining balance at reception." }, 410);
+      }
+    }
 
     const { data: paidRowsForType } = await adminClient
       .from("payments")

@@ -1,4 +1,6 @@
 # CampStay UX pass
+- [x] Deposit-only online checkout: removed balance/full controls; deployed deposit guards; live balance/full/security requests rejected; 93 regressions pass; no unexpired non-deposit links found
+- [ ] Deposit-only staff click-through: blocked by staff authenticator gate; guest blocked-link screen verified with synthetic response; no charge or notification sent
 - [x] Guest identity repair: preserve account owner, show booking guest, add audited admin/manager name editing, restore Kenny's account
 - [ ] Guest identity staff save/read-back verification (blocked by authenticator-code gate)
 - [x] Remove social Camp Pass and exporter; retain existing guest logistics and logbook

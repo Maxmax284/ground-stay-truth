@@ -18,6 +18,7 @@ import {
   getCanonicalSiteUrl,
 } from "../_shared/cors.ts";
 import { sendAppEmail } from "../_shared/appEmail.ts";
+import { isDepositCollection, depositCheckoutAmount } from "../_shared/depositOnly.ts";
 
 const DEFAULT_EXPIRY_HOURS = 72;
 const MIN_EXPIRY_HOURS = 1;
@@ -127,11 +128,10 @@ serve(async (req) => {
     const bookingId = String(body.booking_id || "").trim();
     const expiresInHoursRaw = Number(body.expires_in_hours ?? DEFAULT_EXPIRY_HOURS);
     const regenerate = Boolean(body.regenerate);
-    const collect = String(body.collect || "deposit") as
-      | "deposit"
-      | "balance"
-      | "full"
-      | "security_deposit";
+    if (!isDepositCollection(body.collect)) {
+      return jsonResponse(req, { error: "deposit_only", message: "Online payments are for booking deposits only. Settle the remaining balance at reception." }, 400);
+    }
+    const collect = "deposit";
     const overrideAmount = Number(body.amount ?? 0);
 
     if (!bookingId) return jsonResponse(req, { error: "booking_id required" }, 400);
@@ -167,13 +167,12 @@ serve(async (req) => {
 
     // What's payable depends on what we're collecting.
     // - deposit: only pre-arrival states (soft_hold | pending_approval | pending_deposit)
-    // - balance | full | security_deposit: also allowed after the room is confirmed or the guest is checked in
+    // Remaining balances and security deposits are collected at reception.
     // Inquiry is allowed for deposit collection — we'll auto-advance it through
     // the workflow to pending_deposit so staff can collect upfront from a fresh inquiry.
     const DEPOSIT_STATES = ["inquiry", "soft_hold", "pending_approval", "pending_deposit"];
-    const POST_DEPOSIT_STATES = ["pending_deposit", "confirmed", "checked_in"];
-    const collectKind = String(body.collect || "deposit");
-    const allowedStates = collectKind === "deposit" ? DEPOSIT_STATES : POST_DEPOSIT_STATES;
+    const collectKind = "deposit";
+    const allowedStates = DEPOSIT_STATES;
     if (!allowedStates.includes(booking.state)) {
       return jsonResponse(req, {
         error: "Booking is not in a payable state for this collection type",
@@ -181,97 +180,26 @@ serve(async (req) => {
         collect: collectKind,
       }, 400);
     }
-    // Only auto-advance to pending_deposit for an actual deposit collection
-    if (collectKind === "deposit" && booking.state !== "pending_deposit") {
-      const { error: advErr } = await adminClient
-        .from("bookings")
-        .update({ state: "pending_deposit", updated_at: new Date().toISOString() })
-        .eq("id", bookingId)
-        .in("state", ["inquiry", "soft_hold", "pending_approval"]);
-      if (advErr) {
-        console.error("[create-payment-link] state advance failed:", advErr);
-        return jsonResponse(req, { error: "Could not move booking to pending_deposit" }, 500);
-      }
-      booking.state = "pending_deposit";
-    }
-
     // Policies
     const { data: policies } = await adminClient
       .from("policy_settings")
       .select("key, value")
-      .in("key", ["deposit_percentage", "currency_code", "security_deposit_amount"]);
+      .in("key", ["deposit_percentage", "currency_code"]);
     const policyMap = new Map(
       (policies ?? []).map((p: any) => [p.key, String(p.value).replace(/^"|"$/g, "")]),
     );
     const depositPercentage = Number(policyMap.get("deposit_percentage") || "20");
     const currencyCode = (policyMap.get("currency_code") || "THB").toLowerCase();
     const total = Number(booking.total_price || 0);
-    const depositAmount = Math.round((total * depositPercentage) / 100);
-
-    // Add-on obligations (airport pickup, extras) are billed on top of the room
-    // total. They live as `addon` payment rows, not inside bookings.total_price.
-    const { data: addonRows } = await adminClient
-      .from("payments")
-      .select("amount, status")
-      .eq("booking_id", bookingId)
-      .eq("payment_type", "addon")
-      .in("status", ["pending", "recorded"]);
-    const addonRequired = (addonRows ?? []).reduce(
-      (s: number, p: any) => s + Number(p.amount || 0),
-      0,
-    );
-    const grandTotal = total + addonRequired;
-
-    // Compute what we're actually collecting
-    let amount = 0;
-    let paymentTypeForRecord: string = "deposit";
-    let collectLabel = "Deposit";
-
-    if (overrideAmount > 0) {
-      // Custom amounts are a management decision and can never exceed what the booking owes.
-      if (callerRole !== "admin" && callerRole !== "manager") {
-        return jsonResponse(req, { error: "Only admins or managers can set a custom amount" }, 403);
-      }
-      if (!Number.isFinite(overrideAmount) || (collect !== "security_deposit" && overrideAmount > grandTotal)) {
-        return jsonResponse(req, { error: "Custom amount exceeds the booking total" }, 400);
-      }
-      amount = Math.round(overrideAmount);
-      paymentTypeForRecord = collect === "security_deposit" ? "security_deposit" :
-                             collect === "balance" ? "balance" :
-                             collect === "full" ? "balance" : "deposit";
-      collectLabel = collect === "security_deposit" ? "Security deposit" :
-                     collect === "balance" ? "Remaining balance" :
-                     collect === "full" ? "Full payment" : "Deposit";
-    } else if (collect === "balance") {
-      // (room total + add-ons) - already-paid amounts
-      const { data: paidRows } = await adminClient
-        .from("payments")
-        .select("amount, payment_type, status, provider")
-        .eq("booking_id", bookingId)
-        .eq("status", "recorded");
-      const paidSum = (paidRows ?? [])
-        .filter((p: any) => p.payment_type !== "security_deposit")
-        .reduce((s: number, p: any) => s + Number(p.amount), 0);
-      amount = Math.max(0, Math.round(grandTotal - paidSum));
-      paymentTypeForRecord = "balance";
-      collectLabel = addonRequired > 0 ? "Remaining balance (incl. add-ons)" : "Remaining balance";
-    } else if (collect === "full") {
-      amount = Math.round(grandTotal);
-      paymentTypeForRecord = "balance";
-      collectLabel = addonRequired > 0 ? "Full payment (incl. add-ons)" : "Full payment";
-    } else if (collect === "security_deposit") {
-      amount = Math.round(Number(policyMap.get("security_deposit_amount") || "0"));
-      paymentTypeForRecord = "security_deposit";
-      collectLabel = "Security deposit";
-    } else {
-      amount = depositAmount;
-      paymentTypeForRecord = "deposit";
-      collectLabel = `Deposit (${depositPercentage}%)`;
+    // Never allow a custom amount to disguise a balance as a deposit.
+    if (overrideAmount > 0 && callerRole !== "admin" && callerRole !== "manager") {
+      return jsonResponse(req, { error: "Only admins or managers can set a custom amount" }, 403);
     }
-
-
-    if (amount <= 0) {
-      return jsonResponse(req, { error: "Invalid amount for this collection type" }, 400);
+    const amount = depositCheckoutAmount(total, depositPercentage, body.amount);
+    const paymentTypeForRecord = "deposit";
+    const collectLabel = `Deposit (${depositPercentage}%)`;
+    if (amount === null) {
+      return jsonResponse(req, { error: "invalid_deposit_amount", message: "Online collection must not exceed the booking deposit. A deposit percentage below 100% is required." }, 400);
     }
 
 
@@ -288,6 +216,20 @@ serve(async (req) => {
       if (paid && paid.length > 0) {
         return jsonResponse(req, { error: "Deposit already paid online" }, 409);
       }
+    }
+
+    // Validate collection and amount before changing any booking state.
+    if (booking.state !== "pending_deposit") {
+      const { error: advErr } = await adminClient
+        .from("bookings")
+        .update({ state: "pending_deposit", updated_at: new Date().toISOString() })
+        .eq("id", bookingId)
+        .in("state", ["inquiry", "soft_hold", "pending_approval"]);
+      if (advErr) {
+        console.error("[create-payment-link] state advance failed:", advErr);
+        return jsonResponse(req, { error: "Could not move booking to pending_deposit" }, 500);
+      }
+      booking.state = "pending_deposit";
     }
 
     if (regenerate) {

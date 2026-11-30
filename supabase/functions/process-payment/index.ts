@@ -22,6 +22,8 @@ import {
   configWarnings,
 } from "../_shared/cors.ts";
 
+import { depositCheckoutAmount } from "../_shared/depositOnly.ts";
+
 // ── Provider Adapter Interface ──
 interface CheckoutResult {
   url: string;
@@ -332,16 +334,14 @@ serve(async (req) => {
     }
 
     const depositPercentage = Number(
-      policyMap.get("deposit_percentage") || "100"
+      policyMap.get("deposit_percentage") || "20"
     );
     const currencyCode = (
       policyMap.get("currency_code") || "THB"
     ).toLowerCase();
-    const depositAmount = Math.round(
-      (Number(booking.total_price || 0) * depositPercentage) / 100
-    );
+    const depositAmount = depositCheckoutAmount(Number(booking.total_price || 0), depositPercentage);
 
-    if (depositAmount <= 0) {
+    if (depositAmount === null) {
       return new Response(
         JSON.stringify({ error: "Invalid deposit amount" }),
         {

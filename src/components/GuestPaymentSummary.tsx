@@ -119,6 +119,11 @@ export function GuestPaymentSummary({ bookingId, totalPrice, policies, booking }
                 : t("payments.fullyPaid", { defaultValue: "Fully Paid" })}
             </span>
           </div>
+          {balance.outstanding > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {t("payments.receptionSettlement", { defaultValue: "Online payments are for booking deposits only. Settle the remaining balance at reception: cash with no surcharge, or credit card with a 3% surcharge." })}
+            </p>
+          )}
         </div>
       )}
 
