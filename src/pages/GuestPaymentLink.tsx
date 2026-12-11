@@ -36,6 +36,7 @@ interface Summary {
   currency: string;
   expires_at: string;
   booking_state: string;
+  collect?: string;
 }
 
 const POLL_MS = 2000;
@@ -272,7 +273,7 @@ export default function GuestPaymentLink() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-center text-foreground">
-            Deposit Payment
+            {summary?.collect === "balance" ? t("payments.balancePayment", { defaultValue: "Balance Payment" }) : "Deposit Payment"}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -357,7 +358,7 @@ export default function GuestPaymentLink() {
                 <span className="text-foreground">{summary.num_guests}</span>
               </div>
               <div className="flex justify-between pt-2 border-t border-border">
-                <span className="text-muted-foreground">Deposit due</span>
+                <span className="text-muted-foreground">{summary?.collect === "balance" ? t("payments.balanceDue", { defaultValue: "Balance due" }) : "Deposit due"}</span>
                 <span className="font-semibold text-foreground">
                   {summary.currency.toUpperCase()} {summary.amount.toFixed(0)}
                 </span>
@@ -377,7 +378,7 @@ export default function GuestPaymentLink() {
               ) : (
                 <CreditCard className="h-4 w-4" />
               )}
-              {submitting ? "Opening secure checkout..." : "Pay Deposit"}
+              {submitting ? "Opening secure checkout..." : summary?.collect === "balance" ? t("payments.payBalance", { defaultValue: "Pay Balance" }) : "Pay Deposit"}
             </Button>
           )}
 

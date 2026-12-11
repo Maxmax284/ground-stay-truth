@@ -5,8 +5,7 @@
  * across rooms. The flow is deliberately Plan → Check → Commit:
  *   1. staff edit the room legs
  *   2. "Check availability" asks the server (the only availability authority)
- *   3. "Apply change" commits, and — when the guest owes more — a payment
- *      request for the difference only is sent automatically.
+ *   3. "Apply change" commits the stay only; payment links are a separate staff action.
  *
  * Money is never silently changed: the before / after / difference and any
  * waiver are shown before commit and written to the stay's change history.
@@ -106,7 +105,6 @@ export function ModifyStayDialog({
   const [waiveInput, setWaiveInput] = useState("");
   /** Upgrade flow: let the system waive the re-applied discount automatically. */
   const [autoCarry, setAutoCarry] = useState(true);
-  const [requestPayment, setRequestPayment] = useState(true);
   const [conflicts, setConflicts] = useState<ModifyStayConflict[] | null>(null);
   const [checked, setChecked] = useState(false);
   /** Pending check-in date edit awaiting staff confirmation on a live stay. */
@@ -142,7 +140,6 @@ export function ModifyStayDialog({
     setAutoCarry(true);
     setNotes("");
     setReasonCode(initialMode === "upgrade" ? "guest_request" : "guest_request");
-    setRequestPayment(true);
     setPendingStart(null);
     setFullReprice(false);
   }, [open, baseline, initialMode]);
@@ -321,7 +318,7 @@ export function ModifyStayDialog({
       pricingMode,
       changeDelta: pricingMode === "preserve" ? changeDelta.delta : undefined,
       waivedAmount: waived,
-      requestPayment: requestPayment && finalAmount > 0,
+      requestPayment: false,
       force,
       quote: { lines: afterQuote.lines.map((l) => ({ unit: l.unitName, nights: l.nights, amount: l.amount })), cleaningFee: afterQuote.cleaningFee },
     });
@@ -343,13 +340,7 @@ export function ModifyStayDialog({
           .join(", ")}.`
       : "";
 
-    if (res.payment_link_error) {
-      toast.warning(`Stay updated, but the payment request failed: ${res.payment_link_error}`);
-    } else if (res.payment_link?.url) {
-      toast.success(`Stay updated. Payment request for ${formatPrice(res.final_amount ?? 0, policies)} sent.${carriedNote}`);
-    } else {
-      toast.success(`Stay updated.${carriedNote}`);
-    }
+    toast.success(`Stay updated.${carriedNote}`);
     onOpenChange(false);
   };
 
@@ -366,7 +357,7 @@ export function ModifyStayDialog({
           <DialogDescription>
             {mode === "upgrade"
               ? "Same dates, different room. Any discount already on this booking is re-applied to the new price automatically — no manual maths."
-              : "Change dates or rooms. Availability is checked against live inventory, and the guest is only asked to pay the difference."}
+              : "Change dates or rooms. Availability is checked against live inventory, without sending a payment request."}
           </DialogDescription>
         </DialogHeader>
 
@@ -725,15 +716,7 @@ export function ModifyStayDialog({
                   Credits are not refunded automatically — handle the refund from the Payments tab.
                 </p>
               )}
-              {finalAmount > 0 && (
-                <div className="flex items-center justify-between gap-3 pt-1">
-                  <div>
-                    <p className="text-sm">Send a payment request now</p>
-                    <p className="text-xs text-muted-foreground">Emails the guest a secure link for the difference only.</p>
-                  </div>
-                  <Switch checked={requestPayment} onCheckedChange={setRequestPayment} />
-                </div>
-              )}
+
             </div>
 
             {blocking.length > 0 && (

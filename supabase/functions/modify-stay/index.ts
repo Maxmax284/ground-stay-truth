@@ -14,7 +14,7 @@
 //              3. syncs bookings.check_in / check_out / unit_id from segments
 //              4. sets bookings.total_price to the new stay price
 //              5. records a `booking_adjustments` discount row for any waiver
-//              6. optionally mints a payment request for the difference
+//              6. never creates or sends payment links
 //              7. logs an override event so attribution is never missing
 //
 // Money authority: the room quote is calculated client-side with the shared
@@ -513,39 +513,7 @@ serve(async (req) => {
       }).catch?.((e: unknown) => console.error("[modify-stay] drift alert failed:", e));
     }
 
-    // Payment request for the difference only.
-    let paymentLink: Record<string, unknown> | null = null;
-    let paymentLinkError: string | null = null;
-    if (finalAmount > 0 && body.request_payment !== false) {
-      try {
-        const resp = await fetch(`${supabaseUrl}/functions/v1/create-payment-link`, {
-          method: "POST",
-          headers: {
-            Authorization: authHeader,
-            apikey: anonKey,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            booking_id: bookingId,
-            collect: "balance",
-            regenerate: true,
-          }),
-        });
-        const json = await resp.json().catch(() => ({}));
-        if (resp.ok) {
-          paymentLink = json;
-          await admin.from("stay_modifications").update({
-            payment_status: "pending",
-            updated_at: new Date().toISOString(),
-          }).eq("id", modification.id);
-        } else {
-          paymentLinkError = String((json as any)?.message ?? (json as any)?.error ?? "Payment link could not be created");
-        }
-      } catch (e) {
-        paymentLinkError = e instanceof Error ? e.message : "Payment link request failed";
-      }
-    }
-
+    // Ignore legacy request_payment flags: stay changes never dispatch payment links.
     return jsonResponse(req, {
       ok: true,
       modification,
@@ -556,8 +524,8 @@ serve(async (req) => {
       waived_amount: waived,
       final_amount: finalAmount,
 
-      payment_link: paymentLink,
-      payment_link_error: paymentLinkError,
+      payment_link: null,
+      payment_link_error: null,
       conflicts,
     });
   } catch (err) {

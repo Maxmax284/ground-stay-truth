@@ -148,7 +148,7 @@ export function useModifyStay() {
           pricing_before: req.pricingBefore,
           pricing_after: req.pricingAfter,
           waived_amount: req.waivedAmount,
-          request_payment: req.requestPayment,
+          request_payment: false,
           force: req.force,
           quote: req.quote,
           on_record_total: req.onRecordTotal,

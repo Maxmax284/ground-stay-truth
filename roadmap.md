@@ -1,3 +1,9 @@
+# Manual balance link repair (Nov 30 2026)
+- [x] Remove Modify Stay automatic payment dispatch in the screen and server; ignore old auto-send flags
+- [x] Restore deliberate admin/manager balance links with fee confirmation; keep guest self-service deposit-only
+- [x] 98 regressions pass; deployed modify-stay/create-payment-link/guest-payment-link; synthetic mobile guest page verified; no charge or guest notification
+- [ ] Manual balance live staff click-through: blocked by account authenticator; frontend awaits publishing
+
 # CampStay UX pass
 - [x] Deposit-only online checkout: removed balance/full controls; deployed deposit guards; live balance/full/security requests rejected; 93 regressions pass; no unexpired non-deposit links found
 - [ ] Deposit-only staff click-through: blocked by staff authenticator gate; guest blocked-link screen verified with synthetic response; no charge or notification sent

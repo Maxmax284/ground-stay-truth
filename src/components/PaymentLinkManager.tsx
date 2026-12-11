@@ -11,7 +11,10 @@ import { formatDistanceToNow, format } from "date-fns";
 import { resolveGuestDisplayName } from "@/lib/guestDisplay";
 import { copyText } from "@/lib/clipboard";
 import { useTranslation } from "react-i18next";
-import { isDepositLink } from "../../supabase/functions/_shared/depositOnly";
+import { useAuth } from "@/hooks/useAuth";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { isManualBalanceLink, isDepositLink } from "../../supabase/functions/_shared/depositOnly";
 
 
 interface PaymentLinkManagerProps {
@@ -38,7 +41,7 @@ interface LinkRow {
   metadata: unknown;
 }
 
-type CollectKind = "deposit";
+type CollectKind = "deposit" | "balance";
 
 async function callCreate(bookingId: string, regenerate: boolean, collect: CollectKind) {
   const { data: { session } } = await supabase.auth.getSession();
@@ -54,7 +57,7 @@ async function callCreate(bookingId: string, regenerate: boolean, collect: Colle
           "Content-Type": "application/json",
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
-        body: JSON.stringify({ booking_id: bookingId, regenerate, collect }),
+        body: JSON.stringify({ booking_id: bookingId, regenerate, collect, fee_acknowledged: collect === "balance" }),
       },
     );
   } catch {
@@ -82,6 +85,7 @@ async function callCreate(bookingId: string, regenerate: boolean, collect: Colle
 
 const COLLECT_LABELS: Record<CollectKind, string> = {
   deposit: "Collect Deposit (default)",
+  balance: "Collect Remaining Balance (manual exception)",
 };
 
 export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
@@ -90,7 +94,10 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
   const [lastUrl, setLastUrl] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<Awaited<ReturnType<typeof callCreate>> | null>(null);
   const [copied, setCopied] = useState(false);
-  const collect: CollectKind = "deposit";
+  const { role } = useAuth();
+  const canSendBalance = role === "admin" || role === "manager";
+  const [collect, setCollect] = useState<CollectKind>("deposit");
+  const [confirmBalance, setConfirmBalance] = useState<boolean | null>(null);
   const [waCopied, setWaCopied] = useState(false);
 
   // Live-safety readiness — mirrors the backend guard so the button reflects
@@ -207,11 +214,11 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
   };
 
 
-  const active = links?.find((l) => isDepositLink(l.metadata) && !l.used_at && !l.revoked_at && new Date(l.expires_at).getTime() > Date.now());
+  const active = links?.find((l) => (collect === "balance" ? isManualBalanceLink(l.metadata) : isDepositLink(l.metadata)) && !l.used_at && !l.revoked_at && new Date(l.expires_at).getTime() > Date.now());
 
   const buildWhatsAppText = (url: string) => {
     const fmt = (d?: string) => (d ? format(new Date(d), "MMM d, yyyy") : "");
-    return `Hi ${guestName}, this is Lamai Muay Thai regarding your accommodation booking from ${fmt(contact?.check_in)} to ${fmt(contact?.check_out)}. Here is your secure deposit payment link: ${url} — once paid, your accommodation deposit will be confirmed.`;
+    return `Hi ${guestName}, this is Lamai Muay Thai regarding your accommodation booking from ${fmt(contact?.check_in)} to ${fmt(contact?.check_out)}. Here is your secure ${lastResult?.label || "deposit"} payment link: ${url}.`;
   };
 
   const handleWhatsAppCopy = async () => {
@@ -255,8 +262,32 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
       )}
 
       <p className="text-xs text-muted-foreground">
-        {t("payments.receptionSettlement", { defaultValue: "Online payments are for booking deposits only. Settle the remaining balance at reception: cash with no surcharge, or credit card with a 3% surcharge." })}
+        {t("payments.manualBalanceGuidance", { defaultValue: "Prefer reception: cash has no surcharge; reception credit card has a 3% guest-paid surcharge. Send an online balance link only when the guest requests it. Stripe processing fees apply." })}
       </p>
+      {canSendBalance && (
+        <Select value={collect} onValueChange={(value) => {
+          setCollect(value === "balance" ? "balance" : "deposit");
+          setLastUrl(null); setLastResult(null);
+        }}>
+          <SelectTrigger aria-label={t("payments.collectionType", { defaultValue: "Payment link type" })}><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="deposit">{t("payments.depositLink", { defaultValue: "Deposit (default)" })}</SelectItem>
+            <SelectItem value="balance">{t("payments.manualBalanceLink", { defaultValue: "Remaining balance — manual exception" })}</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
+      <AlertDialog open={confirmBalance !== null} onOpenChange={(open) => { if (!open) setConfirmBalance(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("payments.confirmBalanceLink", { defaultValue: "Send a remaining-balance link?" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("payments.balanceFeeWarning", { defaultValue: "This will email the guest and notify their portal. Stripe processing fees apply and are borne by the camp; no automatic surcharge is added. Prefer reception cash or reception card with the 3% guest-paid surcharge. Continue only if the guest has requested an online balance payment." })}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel", { defaultValue: "Cancel" })}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (confirmBalance !== null) createMut.mutate(confirmBalance); setConfirmBalance(null); }}>{t("payments.sendBalanceLink", { defaultValue: "Confirm & send balance link" })}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {lastUrl && lastResult && (
         <div className="rounded-md border border-border bg-muted/40 p-2 space-y-2">
@@ -336,13 +367,13 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
 
       <div className="flex gap-2">
         {!active && (
-          <Button size="sm" onClick={() => createMut.mutate(false)} disabled={createMut.isPending || !!blocked} className="gap-2">
+          <Button size="sm" onClick={() => collect === "balance" ? setConfirmBalance(false) : createMut.mutate(false)} disabled={createMut.isPending || !!blocked} className="gap-2">
             {createMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LinkIcon className="h-3.5 w-3.5" />}
             {guestEmail ? "Generate & Send Link" : "Generate Link (copy manually)"}
           </Button>
         )}
         {active && (
-          <Button size="sm" variant="outline" onClick={() => createMut.mutate(true)} disabled={createMut.isPending || !!blocked} className="gap-2">
+          <Button size="sm" variant="outline" onClick={() => collect === "balance" ? setConfirmBalance(true) : createMut.mutate(true)} disabled={createMut.isPending || !!blocked} className="gap-2">
             <RefreshCw className="h-3.5 w-3.5" />
             {guestEmail ? "Regenerate & Resend" : "Regenerate Link"}
           </Button>
@@ -356,7 +387,7 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
           <p className="text-xs text-muted-foreground">Recent links</p>
           {links.map((l) => {
             const expired = new Date(l.expires_at).getTime() < Date.now();
-            const state = !isDepositLink(l.metadata) && !l.used_at ? "reception only" : l.revoked_at ? "revoked"
+            const state = !isDepositLink(l.metadata) && !isManualBalanceLink(l.metadata) && !l.used_at ? "reception only" : l.revoked_at ? "revoked"
               : l.used_at ? "used"
               : expired ? "expired" : "active";
             return (

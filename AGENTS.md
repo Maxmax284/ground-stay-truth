@@ -14,4 +14,4 @@
 - Privileged edge functions verify callers via supabase/functions/_shared/internalAuth.ts (service role, cron x-internal-token from integration_secrets, or server-derived staff role) — the public anon key is never proof of identity.
 - Keep gated document-security candidates unwired under security/document-g2 with synthetic tests; production adapters and policy changes require separate rollout approval because preview shares the live backend.
 
-- Online checkout uses the pure shared `_shared/depositOnly.ts` policy for staff link creation, token lookup/checkout and guest checkout; keep legacy payment verification/webhooks intact so already-paid money still reconciles.
+- Online checkout uses `_shared/depositOnly.ts`: self-service stays deposit-only; manual balance links require server-derived admin/manager authorization, fee acknowledgment and explicit metadata. Modify Stay never dispatches links; retain payment verification/webhooks for reconciliation.

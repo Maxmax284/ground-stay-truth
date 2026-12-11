@@ -22,7 +22,7 @@ import {
   getCanonicalSiteUrl,
 } from "../_shared/cors.ts";
 
-import { isDepositLink, depositCheckoutAmount } from "../_shared/depositOnly.ts";
+import { isDepositLink, depositCheckoutAmount, isManualBalanceLink, remainingBalance } from "../_shared/depositOnly.ts";
 
 const ATTEMPT_CAP = 12; // per-link lifetime cap on resolve attempts
 
@@ -135,13 +135,19 @@ serve(async (req) => {
       || (linkCollect === "security_deposit" ? "security_deposit"
         : linkCollect === "balance" || linkCollect === "full" ? "balance" : "deposit");
 
-    // Stop old balance/full links before lookup or checkout. Keep status/verify
+    // Only explicitly authorized manual balance exceptions bypass deposit-only checkout. Keep status/verify
     // available so payments already made can still reconcile honestly.
     if (action === "lookup" || action === "checkout") {
       const { data: policy } = await adminClient.from("policy_settings")
         .select("value").eq("key", "deposit_percentage").is("property_id", null).maybeSingle();
       const cap = depositCheckoutAmount(Number(booking.total_price), Number(String(policy?.value ?? "20").replace(/^"|"$/g, "")));
-      if (!isDepositLink(link.metadata) || cap === null || !Number.isFinite(Number(link.amount)) || Number(link.amount) <= 0 || Number(link.amount) > cap) {
+      const manualBalance = isManualBalanceLink(link.metadata);
+      const { data: allPayments, error: paymentsError } = manualBalance
+        ? await adminClient.from("payments").select("amount, status, refund_amount, payment_type").eq("booking_id", link.booking_id)
+        : { data: [], error: null };
+      if (paymentsError) return jsonResponse(req, { error: "balance_unavailable" }, 503);
+      const limit = manualBalance ? remainingBalance(Number(booking.total_price), allPayments ?? []) : cap;
+      if ((!isDepositLink(link.metadata) && !manualBalance) || limit === null || !Number.isFinite(Number(link.amount)) || Number(link.amount) <= 0 || Number(link.amount) > limit) {
         return jsonResponse(req, { status: "reception_only", error: "deposit_only", message: "Online payments are for booking deposits only. Please settle the remaining balance at reception." }, 410);
       }
     }
@@ -157,7 +163,7 @@ serve(async (req) => {
       0,
     );
     // Tolerate rounding (1 unit). Bucket is "settled" once paidNet covers link.amount.
-    const bucketSettled = paidNet + 1 >= Number(link.amount);
+    const bucketSettled = linkCollect === "deposit" && paidNet + 1 >= Number(link.amount);
 
     // Allowed booking states depend on collection type
     const DEPOSIT_STATES = ["pending_deposit"];
@@ -377,7 +383,7 @@ serve(async (req) => {
             price_data: {
               currency: link.currency,
               product_data: {
-                name: `Deposit — ${summary.unit_name}`,
+                name: `${linkCollect === "balance" ? "Remaining balance" : "Deposit"} — ${summary.unit_name}`,
                 description: `${summary.check_in} to ${summary.check_out}`,
               },
               unit_amount: Math.round(Number(link.amount) * 100),
@@ -417,7 +423,7 @@ serve(async (req) => {
       method: "card",
       status: "pending",
       payment_type: linkPaymentType,
-      description: `Deposit — payment link`,
+      description: `${linkCollect === "balance" ? "Remaining balance" : "Deposit"} — payment link`,
       source_channel: "online",
       provider: "stripe",
       provider_session_id: session.id,

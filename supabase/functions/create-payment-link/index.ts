@@ -18,7 +18,7 @@ import {
   getCanonicalSiteUrl,
 } from "../_shared/cors.ts";
 import { sendAppEmail } from "../_shared/appEmail.ts";
-import { isDepositCollection, depositCheckoutAmount } from "../_shared/depositOnly.ts";
+import { isDepositCollection, depositCheckoutAmount, canCreateManualBalance, remainingBalance } from "../_shared/depositOnly.ts";
 
 const DEFAULT_EXPIRY_HOURS = 72;
 const MIN_EXPIRY_HOURS = 1;
@@ -128,10 +128,13 @@ serve(async (req) => {
     const bookingId = String(body.booking_id || "").trim();
     const expiresInHoursRaw = Number(body.expires_in_hours ?? DEFAULT_EXPIRY_HOURS);
     const regenerate = Boolean(body.regenerate);
-    if (!isDepositCollection(body.collect)) {
+    if (!isDepositCollection(body.collect) && body.collect !== "balance") {
       return jsonResponse(req, { error: "deposit_only", message: "Online payments are for booking deposits only. Settle the remaining balance at reception." }, 400);
     }
-    const collect = "deposit";
+    const collect = body.collect === "balance" ? "balance" : "deposit";
+    if (collect === "balance" && !canCreateManualBalance(callerRole, body.fee_acknowledged)) {
+      return jsonResponse(req, { error: "manual_balance_confirmation_required", message: "An admin or manager must explicitly confirm the Stripe fee warning." }, 403);
+    }
     const overrideAmount = Number(body.amount ?? 0);
 
     if (!bookingId) return jsonResponse(req, { error: "booking_id required" }, 400);
@@ -149,6 +152,11 @@ serve(async (req) => {
       .single();
 
     if (!booking) return jsonResponse(req, { error: "Booking not found" }, 404);
+
+    if (collect === "balance") {
+      const { data: accessible, error: accessError } = await userClient.from("bookings").select("id").eq("id", bookingId).maybeSingle();
+      if (accessError || !accessible) return jsonResponse(req, { error: "Forbidden" }, 403);
+    }
 
     // SANDBOX ISOLATION — no Stripe object, no guest email, ever, for a fake stay.
     if ((booking as any).property_id) {
@@ -171,8 +179,8 @@ serve(async (req) => {
     // Inquiry is allowed for deposit collection — we'll auto-advance it through
     // the workflow to pending_deposit so staff can collect upfront from a fresh inquiry.
     const DEPOSIT_STATES = ["inquiry", "soft_hold", "pending_approval", "pending_deposit"];
-    const collectKind = "deposit";
-    const allowedStates = DEPOSIT_STATES;
+    const collectKind = collect;
+    const allowedStates = collect === "deposit" ? DEPOSIT_STATES : ["confirmed", "checked_in"];
     if (!allowedStates.includes(booking.state)) {
       return jsonResponse(req, {
         error: "Booking is not in a payable state for this collection type",
@@ -195,10 +203,14 @@ serve(async (req) => {
     if (overrideAmount > 0 && callerRole !== "admin" && callerRole !== "manager") {
       return jsonResponse(req, { error: "Only admins or managers can set a custom amount" }, 403);
     }
-    const amount = depositCheckoutAmount(total, depositPercentage, body.amount);
-    const paymentTypeForRecord = "deposit";
-    const collectLabel = `Deposit (${depositPercentage}%)`;
-    if (amount === null) {
+    const { data: balancePayments, error: balanceError } = collect === "balance"
+      ? await adminClient.from("payments").select("amount, status, refund_amount, payment_type").eq("booking_id", bookingId)
+      : { data: [], error: null };
+    if (balanceError) return jsonResponse(req, { error: "Could not verify remaining balance" }, 500);
+    const amount = collect === "balance" ? remainingBalance(total, balancePayments ?? []) : depositCheckoutAmount(total, depositPercentage, body.amount);
+    const paymentTypeForRecord = collect;
+    const collectLabel = collect === "balance" ? "Remaining balance" : `Deposit (${depositPercentage}%)`;
+    if (amount === null || amount <= 0) {
       return jsonResponse(req, { error: "invalid_deposit_amount", message: "Online collection must not exceed the booking deposit. A deposit percentage below 100% is required." }, 400);
     }
 
@@ -219,7 +231,7 @@ serve(async (req) => {
     }
 
     // Validate collection and amount before changing any booking state.
-    if (booking.state !== "pending_deposit") {
+    if (collect === "deposit" && booking.state !== "pending_deposit") {
       const { error: advErr } = await adminClient
         .from("bookings")
         .update({ state: "pending_deposit", updated_at: new Date().toISOString() })
@@ -254,7 +266,7 @@ serve(async (req) => {
         currency: currencyCode,
         expires_at: expiresAt,
         created_by: user.id,
-        metadata: { created_via: "create-payment-link", role: callerRole, collect, payment_type: paymentTypeForRecord, label: collectLabel },
+        metadata: { created_via: "create-payment-link", role: callerRole, collect, payment_type: paymentTypeForRecord, label: collectLabel, ...(collect === "balance" ? { manual_balance: true, fee_acknowledged: true } : {}) },
       })
       .select()
       .single();
@@ -271,7 +283,7 @@ serve(async (req) => {
       event_type: regenerate ? "regenerated" : "generated",
       actor_id: user.id,
       actor_role: callerRole,
-      context: { expires_in_hours: expiresInHours, amount, currency: currencyCode },
+      context: { expires_in_hours: expiresInHours, amount, currency: currencyCode, collect, manual_balance: collect === "balance" },
     });
 
     const url = `${getCanonicalSiteUrl()}/pay/${rawToken}`;
