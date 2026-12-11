@@ -28,6 +28,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@14.14.0?target=deno";
 import { getCorsHeaders, corsPreflight } from "../_shared/cors.ts";
+import { settlePaidSession } from "../_shared/sessionPayment.ts";
 import { recordWebhookEvent } from "../_shared/webhookHealth.ts";
 import { sendFenrirSecurityEvent } from "../_shared/fenrir.ts";
 
@@ -413,31 +414,34 @@ async function handlePaymentSuccess(
     return;
   }
 
-  // Transition pending payment → recorded (if we created one in process-payment)
+  // Record the money. Matched by session first, then by an earlier unpaid
+  // attempt of the same payment link (guest abandoned checkout and retried).
+  // A failed ledger write is remembered and thrown after the booking has been
+  // confirmed, so the event stays flagged for review instead of vanishing.
+  let ledgerError: Error | null = null;
   if (event.sessionId) {
-    const { data: pendingPayment } = await adminClient
-      .from("payments")
-      .select("id, payment_type")
-      .eq("provider_session_id", event.sessionId)
-      .eq("status", "pending")
-      .maybeSingle();
-
-    if (pendingPayment) {
-      await adminClient
-        .from("payments")
-        .update({
-          status: "recorded",
-          provider_status: "completed",
-          provider_transaction_id: event.transactionId,
-          receipt_url: event.receiptUrl,
-        })
-        .eq("id", pendingPayment.id);
+    try {
+      const settled = await settlePaidSession(adminClient, {
+        bookingId,
+        sessionId: event.sessionId,
+        transactionId: event.transactionId,
+        linkKey: event.idempotencyKey,
+        receiptUrl: event.receiptUrl,
+        insert: {
+          amount: event.amountPaid,
+          method: "card",
+          payment_type: "deposit",
+          description: `Deposit — online payment`,
+          source_channel: "online",
+          recorded_by: booking.guest_id,
+        },
+      });
 
       // PAYMENT-CRITICAL: balance/full links bundle outstanding add-on fees
       // (e.g. airport pickup) into a single charge recorded as `balance`.
       // Settle the standalone pending `addon` obligations so they don't sit
       // there looking uncollected — which would invite a duplicate charge.
-      if (pendingPayment.payment_type === "balance") {
+      if (settled.outcome === "update" && settled.paymentType === "balance") {
         await adminClient
           .from("payments")
           .update({
@@ -452,38 +456,11 @@ async function handlePaymentSuccess(
       // Link payment to event
       await adminClient
         .from("payment_events")
-        .update({ payment_id: pendingPayment.id })
+        .update({ payment_id: settled.paymentId })
         .eq("provider_event_id", event.providerEventId);
-
-    } else {
-      // No pending payment found — insert a recorded one (backward compat / race condition)
-      const { data: newPayment } = await adminClient
-        .from("payments")
-        .insert({
-          booking_id: bookingId,
-          amount: event.amountPaid,
-          method: "card",
-          status: "recorded",
-          payment_type: "deposit",
-          description: `Deposit — online payment`,
-          source_channel: "online",
-          provider: event.provider,
-          provider_transaction_id: event.transactionId,
-          provider_session_id: event.sessionId,
-          provider_status: "completed",
-          idempotency_key: event.idempotencyKey || `${event.provider}_${event.sessionId}`,
-          receipt_url: event.receiptUrl,
-          recorded_by: booking.guest_id,
-        })
-        .select()
-        .single();
-
-      if (newPayment) {
-        await adminClient
-          .from("payment_events")
-          .update({ payment_id: newPayment.id })
-          .eq("provider_event_id", event.providerEventId);
-      }
+    } catch (err) {
+      ledgerError = err instanceof Error ? err : new Error(String(err));
+      console.error("[payment-webhook] LEDGER WRITE FAILED for paid session:", event.sessionId, ledgerError.message);
     }
 
     // Mark the payment_link as truly used, now that payment is confirmed.
@@ -503,6 +480,7 @@ async function handlePaymentSuccess(
       "Booking not in pending_deposit state, skipping transition:",
       booking.state
     );
+    if (ledgerError) throw ledgerError;
     return;
   }
 
@@ -592,6 +570,9 @@ async function handlePaymentSuccess(
   } catch (emailErr) {
     console.error("Failed to trigger confirmation email:", emailErr);
   }
+
+  // Booking is confirmed, but the money is not on the ledger: fail loudly.
+  if (ledgerError) throw ledgerError;
 }
 
 // ── Helper: server-to-server invocation of notify-via-messaging ──

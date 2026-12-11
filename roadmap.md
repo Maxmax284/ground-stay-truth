@@ -44,3 +44,8 @@
 - [ ] Production policies, storage settings and code (G3/G4): separate rollout authorization required
 - [ ] Retention disposition and historical-link remediation (G5/G6): legal policy and explicit action approval required
 - [ ] Archives connector (G7): remains disabled; separate authorization required
+
+# Payment sync repair (Dec 2026)
+- [x] Corrected the one deposit paid on a retried checkout that never reached the ledger
+- [x] Retried checkouts now settle on the ledger; failed ledger writes are flagged instead of dropped
+- [ ] Live retried-checkout payment not exercised (needs a real card payment)

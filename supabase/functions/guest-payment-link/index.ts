@@ -15,6 +15,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@14.14.0?target=deno";
+import { linkPaymentKey, settlePaidSession, trackCheckoutSession } from "../_shared/sessionPayment.ts";
 import {
   corsPreflight,
   jsonResponse,
@@ -264,35 +265,22 @@ serve(async (req) => {
       const amountPaid = (session.amount_total || 0) / 100;
       const transactionId = (session.payment_intent as string) || null;
 
-      const { data: pendingPayment } = await adminClient
-        .from("payments")
-        .select("id, status")
-        .eq("provider_session_id", sessionId)
-        .maybeSingle();
-
-      const alreadyRecorded = pendingPayment?.status === "recorded";
-      if (pendingPayment && !alreadyRecorded) {
-        await adminClient.from("payments").update({
-          status: "recorded",
-          provider_status: "completed",
-          provider_transaction_id: transactionId,
-        }).eq("id", pendingPayment.id).eq("status", "pending");
-      } else if (!pendingPayment) {
-        await adminClient.from("payments").insert({
-          booking_id: link.booking_id,
+      // Throws (-> 500) if the ledger write fails: money must never be
+      // confirmed without a payment row behind it.
+      const settled = await settlePaidSession(adminClient, {
+        bookingId: link.booking_id,
+        sessionId,
+        transactionId,
+        linkKey: linkPaymentKey(link.id, link.amount),
+        insert: {
           amount: amountPaid,
           method: "card",
-          status: "recorded",
           payment_type: linkPaymentType,
           description: "Online payment (verified on return)",
           source_channel: "online",
-          provider: "stripe",
-          provider_transaction_id: transactionId,
-          provider_session_id: sessionId,
-          provider_status: "completed",
-          idempotency_key: `stripe_${sessionId}`,
-        });
-      }
+        },
+      });
+      const alreadyRecorded = settled.outcome === "already_recorded";
 
       // Now that Stripe has confirmed payment, mark the link as truly used.
       await adminClient
@@ -372,7 +360,7 @@ serve(async (req) => {
       validateRedirectUrl(body.cancel_url) ||
       `${site}/pay/${rawToken}?status=cancelled`;
 
-    const idempotencyKey = `paylink_${link.id}_${link.amount}`;
+    const idempotencyKey = linkPaymentKey(link.id, link.amount);
 
     const session = await stripe.checkout.sessions.create(
       {
@@ -416,20 +404,21 @@ serve(async (req) => {
       })
       .eq("id", link.id);
 
-    // Insert pending payment so the webhook handler can transition it.
-    await adminClient.from("payments").insert({
-      booking_id: link.booking_id,
-      amount: Number(link.amount),
-      method: "card",
-      status: "pending",
-      payment_type: linkPaymentType,
-      description: `${linkCollect === "balance" ? "Remaining balance" : "Deposit"} — payment link`,
-      source_channel: "online",
-      provider: "stripe",
-      provider_session_id: session.id,
-      provider_status: "pending",
-      idempotency_key: idempotencyKey,
-      expires_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+    // Track this session in the ledger so the webhook can settle it. A guest
+    // who abandoned an earlier attempt gets that row re-pointed at the new
+    // session instead of colliding with it.
+    await trackCheckoutSession(adminClient, {
+      bookingId: link.booking_id,
+      sessionId: session.id,
+      linkKey: idempotencyKey,
+      expiresAt: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+      insert: {
+        amount: Number(link.amount),
+        method: "card",
+        payment_type: linkPaymentType,
+        description: `${linkCollect === "balance" ? "Remaining balance" : "Deposit"} — payment link`,
+        source_channel: "online",
+      },
     });
 
     await logEvent(adminClient, link.id, link.booking_id, "checkout_started", req, {
