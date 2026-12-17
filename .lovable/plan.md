@@ -1,6 +1,6 @@
 # Project OpenRail — CampStay blueprint v1.0 (plan only)
 
-Status: read-only discovery complete. Nothing was edited, deployed, called live or sent. Approval of this plan authorises only Slice 1 (below); every later phase needs its own go/no-go.
+Read-only discovery complete; nothing was edited, deployed, called live or sent. Approval authorises only Slice 1; later phases need their own go/no-go.
 
 ## 1. Baseline (Phase 0 evidence)
 
@@ -25,7 +25,7 @@ What is built today:
 
 ## 2. Gaps found (evidence, not assumptions)
 
-1. **Weekly reconciliation is almost certainly not running its checks.** `payment-reconciliation` looks up the Stripe key as `STRIPE_SECRET_KEY`; the stored name is `stripe_secret_key`, so it exits with "skipped". The job reports success weekly and `payment_reconciliation_log` has 0 rows. Existing defect, independent of OpenRail.
+1. **Weekly reconciliation is almost certainly not running its checks.** `payment-reconciliation` looks up the Stripe key as `STRIPE_SECRET_KEY`; the stored name is `stripe_secret_key`, so it exits with "skipped". The job reports success weekly and `payment_reconciliation_log` has 0 rows.
 2. **No "adapter" exists beyond a stub.** `process-payment` has a `ProviderAdapter` with one method (create checkout) and one implementation. Stripe is called directly in 7 functions, with two separate checkout-creation paths and two API versions. The saved note that PayPal is normalised is not true in code.
 3. **Ledger cannot describe a second provider or currency.** `payments` has no currency, fee, FX rate, settlement or original-amount fields. Currency lives only on `payment_links` and a global `currency_code` setting. Event IDs are unique but not namespaced by provider. `payment_reconciliation_log.stripe_object_id` is Stripe-specific.
 4. **No fee data is captured anywhere** (no balance-transaction or payout reads). The Observatory cannot show real Stripe cost today; it must show "unknown", not zero.
@@ -34,7 +34,7 @@ What is built today:
 7. **Access is wider than "management only".** `can_read_payments` includes front desk; `/reports` includes the viewer role.
 8. **Minor inconsistencies:** deposit fallback is 100% in `expire-stale-bookings` vs 20% elsewhere (global setting is 20, so no live effect); `payment-reconciliation` and `payment-webhook-watchdog` have no in-code caller check (config-level protection not verified).
 
-Not inspected: Lamai Core. The contract below is written so Core can adopt it without sharing CampStay's database, credentials or runtime.
+Not inspected: Lamai Core. The contract is written so Core can adopt it without sharing database, credentials or runtime.
 
 ## 3. Target shape
 
@@ -68,7 +68,7 @@ Routing: deterministic server rule = approved methods for property/entity + gues
 | 7 | AI boundary | Aggregate-only read view; remove row-level payment reads from AI functions; injection/escalation tests; off by default | Reduces AI access | M | Flag off | Max |
 | 8 | Regional | Bali / Albania per legal entity | Separate approval | — | — | Management + legal |
 
-Credits cannot be estimated reliably; sizes are relative.
+Sizes are relative; credits cannot be estimated reliably.
 
 ## 5. Proposed first implementation slice (no live behaviour change)
 
@@ -110,7 +110,7 @@ Separate optional approval (one-line fix, live effect): correct the key name in 
 
 - Stripe's actual rate ("over 5%") is Nikki's statement; not verified in data because fees are not stored.
 - Omise, PromptPay, cross-border QR, Wise, Airwallex, Xendit: no capability or rate is assumed; all require confirmation for the real merchant entity.
-- Which legal entity holds the Stripe account, and whether Lamai Core shares it, is not recorded in this project.
+- Which legal entity holds the Stripe account is not recorded in this project.
 - "Management-only" role set for the Observatory needs Max's decision (admin only, or admin + manager).
 
 ## 8. Decisions needed from you
