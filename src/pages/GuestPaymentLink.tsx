@@ -178,7 +178,7 @@ export default function GuestPaymentLink() {
           body: JSON.stringify({ action: "status", token }),
         });
         const data = await resp.json();
-        if (data.payment_status === "recorded") {
+        if (data.payment_status === "recorded" || data.status === "already_paid") {
           setPayStatus("recorded");
           setStatus("already_paid");
           return;
@@ -232,7 +232,11 @@ export default function GuestPaymentLink() {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        if (data.status === "reception_only") setStatus("reception_only");
+        if (data.status === "already_paid") {
+          if (data.summary) setSummary(data.summary);
+          setStatus("already_paid");
+          setPayStatus("recorded");
+        } else if (data.status === "reception_only") setStatus("reception_only");
         else setErrorMsg(data.message || data.error || "Payment could not be started");
         setSubmitting(false);
       }
@@ -358,7 +362,7 @@ export default function GuestPaymentLink() {
                 <span className="text-foreground">{summary.num_guests}</span>
               </div>
               <div className="flex justify-between pt-2 border-t border-border">
-                <span className="text-muted-foreground">{summary?.collect === "balance" ? t("payments.balanceDue", { defaultValue: "Balance due" }) : "Deposit due"}</span>
+                <span className="text-muted-foreground">{showConfirmed ? "Amount paid" : summary?.collect === "balance" ? t("payments.balanceDue", { defaultValue: "Balance due" }) : "Deposit due"}</span>
                 <span className="font-semibold text-foreground">
                   {summary.currency.toUpperCase()} {summary.amount.toFixed(0)}
                 </span>

@@ -54,3 +54,10 @@
 - [x] Fix live swap audit column and staff-source attribution; preserve existing swap safeguards
 - [x] 12 room-move/audit regression checks pass; live function uses the correct actor/source and retains guards; build clean
 - [ ] Actual staff room-swap click-through: requires authorized staff to retry; no live booking moved during repair
+
+# Paid balance-link confirmation (Dec 18 2026)
+- [x] Confirmed paid links hit the new-collection limit before their receipt status; correct the ordering and recognize exact-session ledger evidence
+- [x] Handle already-paid checkout responses and label confirmed amounts as paid, not due
+- [x] 71 payment tests pass, including 8 real-handler synthetic cases; browser checks cover return/reopen/poll/checkout race and blocked unpaid links; build clean
+- [x] Deployed only guest-payment-link; live invalid-token request rejected with 400; no charge, message or settled-record changes
+- [ ] Real paid-link return not exercised: needs an authorized real checkout; frontend changes await publishing

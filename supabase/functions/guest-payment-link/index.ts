@@ -136,29 +136,18 @@ serve(async (req) => {
       || (linkCollect === "security_deposit" ? "security_deposit"
         : linkCollect === "balance" || linkCollect === "full" ? "balance" : "deposit");
 
-    // Only explicitly authorized manual balance exceptions bypass deposit-only checkout. Keep status/verify
-    // available so payments already made can still reconcile honestly.
-    if (action === "lookup" || action === "checkout") {
-      const { data: policy } = await adminClient.from("policy_settings")
-        .select("value").eq("key", "deposit_percentage").is("property_id", null).maybeSingle();
-      const cap = depositCheckoutAmount(Number(booking.total_price), Number(String(policy?.value ?? "20").replace(/^"|"$/g, "")));
-      const manualBalance = isManualBalanceLink(link.metadata);
-      const { data: allPayments, error: paymentsError } = manualBalance
-        ? await adminClient.from("payments").select("amount, status, refund_amount, payment_type").eq("booking_id", link.booking_id)
-        : { data: [], error: null };
-      if (paymentsError) return jsonResponse(req, { error: "balance_unavailable" }, 503);
-      const limit = manualBalance ? remainingBalance(Number(booking.total_price), allPayments ?? []) : cap;
-      if ((!isDepositLink(link.metadata) && !manualBalance) || limit === null || !Number.isFinite(Number(link.amount)) || Number(link.amount) <= 0 || Number(link.amount) > limit) {
-        return jsonResponse(req, { status: "reception_only", error: "deposit_only", message: "Online payments are for booking deposits only. Please settle the remaining balance at reception." }, 410);
-      }
-    }
-
-    const { data: paidRowsForType } = await adminClient
+    const { data: paidRowsForType, error: paidRowsError } = await adminClient
       .from("payments")
-      .select("amount, refund_amount, status")
+      .select("amount, refund_amount, status, provider_session_id")
       .eq("booking_id", link.booking_id)
       .eq("payment_type", linkPaymentType)
       .in("status", ["recorded", "partially_refunded"]);
+    if (paidRowsError) return jsonResponse(req, { error: "payment_status_unavailable" }, 503);
+    // Match the specific checkout, not unrelated balance payments on this booking.
+    const linkSessions = [link.checkout_session_id, link.used_session_id].filter(Boolean);
+    const linkPaymentRecorded = (paidRowsForType ?? []).some(
+      (p: any) => linkSessions.includes(p.provider_session_id),
+    );
     const paidNet = (paidRowsForType ?? []).reduce(
       (s: number, p: any) => s + Number(p.amount) - Number(p.refund_amount ?? 0),
       0,
@@ -193,7 +182,7 @@ serve(async (req) => {
       await logEvent(adminClient, link.id, link.booking_id, "expired_attempt", req, { action });
       return jsonResponse(req, { status: "expired", summary }, 410);
     }
-    if (bucketSettled || !stateOk) {
+    if (linkPaymentRecorded || bucketSettled || !stateOk) {
       await logEvent(adminClient, link.id, link.booking_id, "already_paid_attempt", req, {
         booking_state: booking.state, action, collect: linkCollect, bucket_settled: bucketSettled,
       });
@@ -205,6 +194,24 @@ serve(async (req) => {
       // already_paid, not already_used.
       await logEvent(adminClient, link.id, link.booking_id, "already_paid_attempt", req, { reason: "used_at_set", action });
       return jsonResponse(req, { status: "already_paid", summary }, 409);
+    }
+
+    // Check eligibility for NEW collection only after recognizing settled links.
+    // A successful balance payment reduces remainingBalance to zero; that must
+    // not turn its receipt into a reception-only warning. Keep status/verify available.
+    if (action === "lookup" || action === "checkout") {
+      const { data: policy } = await adminClient.from("policy_settings")
+        .select("value").eq("key", "deposit_percentage").is("property_id", null).maybeSingle();
+      const cap = depositCheckoutAmount(Number(booking.total_price), Number(String(policy?.value ?? "20").replace(/^"|"$/g, "")));
+      const manualBalance = isManualBalanceLink(link.metadata);
+      const { data: allPayments, error: paymentsError } = manualBalance
+        ? await adminClient.from("payments").select("amount, status, refund_amount, payment_type").eq("booking_id", link.booking_id)
+        : { data: [], error: null };
+      if (paymentsError) return jsonResponse(req, { error: "balance_unavailable" }, 503);
+      const limit = manualBalance ? remainingBalance(Number(booking.total_price), allPayments ?? []) : cap;
+      if ((!isDepositLink(link.metadata) && !manualBalance) || limit === null || !Number.isFinite(Number(link.amount)) || Number(link.amount) <= 0 || Number(link.amount) > limit) {
+        return jsonResponse(req, { status: "reception_only", error: "deposit_only", message: "Online payments are for booking deposits only. Please settle the remaining balance at reception." }, 410);
+      }
     }
 
     // NEW: cheap polling endpoint the success page uses to tell truth from
