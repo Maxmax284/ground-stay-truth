@@ -2,9 +2,9 @@
 
 NO edits, migrations, deployments, activations, provider calls or messages happened in this pass. Only this plan file was written. Lamai Core and Lamai Archives were not opened. This amends the v1.0 roadmap in place; nothing is renumbered or restarted. Approval of this plan approves the plan only, not a build slice.
 
-## 1. Current state (checked 18 Dec 2026)
+## 1. Discovery baseline (observed in the earlier 18 Dec audit; not re-run for this amendment)
 
-- Head commit `60833ead` (Slice 1). Working tree clean. Before it: `b6bae891`, `360cc1ef`, `fc7b857a`.
+- Construction baseline commit `60833ead` (Slice 1); subsequent plan-only saves are not construction. The working tree was clean at that audit. Before it: `b6bae891`, `360cc1ef`, `fc7b857a`.
 - Test run today: 42 files, 524 tests, all passing. Slice 1 file holds 27 tests; about 20 of its assertions are source pins/mirrors. Those prove code text is unchanged, not runtime behaviour.
 - `src/lib/openrail/contract.ts` is still imported by nothing in production.
 - No file under `supabase/` changed since `fc7b857a`.
@@ -12,7 +12,7 @@ NO edits, migrations, deployments, activations, provider calls or messages happe
 | Item | Planned | Built | Tested | Accepted | Released |
 |---|---|---|---|---|---|
 | Slice 0 audit | yes | yes | n/a | yes | n/a |
-| Slice 1 contract doc, types, baseline tests | yes | yes | yes (synthetic) | pending scope review | not applicable |
+| Slice 1 contract doc, types, baseline tests | yes | yes | yes (synthetic) | formal acceptance pending; scope decision resolved | not applicable |
 | Reconciliation key-name correction | yes | no | no | deferred by Max | no |
 | Slices 2–8 | yes | no | no | no | no |
 
@@ -24,7 +24,8 @@ Not rechecked live in this pass (carried from v1.0, 17 Dec): cron list, row coun
 - What changed (2 lines): the preview sign-in helper's request ID now comes from the browser's secure random generator instead of `Math.random`, and replies are accepted only if they come from the editor's own parent window as well as an allowed origin.
 - Why: not recorded in the commit. The file is platform-generated and is not meant to be hand-edited in this project, so the likely source is a platform template refresh. That is an inference, not a confirmed fact.
 - Impact: affects sign-in storage only while the app is shown inside the editor preview. Both lines tighten checks. No payment, booking or published-site path reads it. Unverified: whether preview sign-in was exercised after the change.
-- Options (no action taken):
+- Max selected Option A on 18 Dec 2026: leave the file untouched; record it as platform-managed, outside OpenRail scope, in the register at the next explicitly approved slice. This resolves the scope-review choice only, not Slice 1 acceptance or Slice 2 authorization.
+- Original options (retained for traceability):
   - A. Record as "platform-managed, outside OpenRail scope" in the register at the next approved slice. Recommended.
   - B. Ask for a preview sign-in check before accepting Slice 1.
   - C. Revert. Not recommended: the file is platform-owned and a revert would likely be overwritten, and it weakens two checks.
@@ -65,11 +66,13 @@ Every slice ships with: allowed file list, tests, rollback, register update, exp
 ## 6. CampStay-only synchronisation boundary
 
 ```text
-CampStay ledger (authority for accommodation money)
-   | commit
-   v
-outbox row (after commit, append-only, retained while receiver is offline)
+[ one local database transaction ]
+  CampStay verified collection / lifecycle revision
+                +
+  immutable synchronization event / outbox record
+[ commit both, or neither ]
    |
+   | asynchronous delivery after commit; retain while receiver is offline
    v
 read-only pull endpoint: scoped token, property/entity filter, cursor + pages
    |                                  no write-back, no shared database,
@@ -79,17 +82,21 @@ read-only pull endpoint: scoped token, property/entity filter, cursor + pages
 
 - Record contract (versioned, source-namespaced): source app, entity, property; stable obligation / collection / transaction IDs and links to the original; unique event ID; revision and checkpoint; event and observed times; charge and settlement currency; exact minor-unit amounts; provider and method; verified status with evidence reference; fees and FX as known or unknown; refund, dispute, adjustment; minimal booking or invoice reference. No card data, credentials or personal detail beyond that.
 - Updates are the life of one collection, never new revenue.
+- Atomicity refinement: prefer recording the local payment/lifecycle revision and its uniquely identified synchronization event in the same database transaction. Do not write the event as a best-effort second step after committing the payment. Delivery status may live separately from immutable event evidence.
+- Provider collection cannot be part of that database transaction. If the local transaction fails after the provider has collected money, the payment remains real: durable provider-event intake, provider retries and authoritative recovery must eventually record it once. Do not falsely acknowledge successful ingestion before durable acceptance, initiate a replacement charge, or treat an Archives failure as a failed customer payment.
+- If existing architecture requires a non-atomic equivalent, it needs separate design review and behavioral proof: a durable local change journal/evidence source, deterministic missing-event reconstruction, unique collection/revision keys, monitored backlog, bounded recovery target and explicit gap alerts. An in-memory callback, best-effort request or periodic scan with no durable evidence is insufficient.
+- External receiver availability never participates in the payment transaction. CampStay commits locally and delivers later; receiver downtime must not prevent bookings/payments, trigger charges/refunds, or lose events. Archives remains disabled and unconnected.
 - Receiver acknowledges only after its own durable commit; replay is safe; unsupported versions are quarantined; bounded retries with backoff; daily gap check; freshness and pending counts shown in the Observatory.
 - Backfill: dry-run preview, dedupe, explicit approval, deterministic checkpoint; unknown historical fees stay unknown.
 - Three reconciliations kept apart: provider/bank vs ledger, CampStay vs receiver, historical matching.
-- Built in Slice 3 as documents and types, Slice 5 as a simulation, Slice 6 as a disabled capability. Payments and bookings never wait on it.
+- Planned in Slice 3 as documents and types, Slice 5 as an isolated atomicity/recovery simulation, Slice 6 as a disabled capability. Any production transaction/outbox wiring requires expressly listed scope and approval; it is not implicitly authorized by the contract. Payments and bookings never wait on the receiver.
 
 ## 7. Acceptance gates
 
 - Per slice: only listed paths changed; full test suite green; no change in Stripe behaviour unless that slice says so; rollback rehearsed.
 - Slice 2: tests execute real logic for duplicate, late, concurrent, unknown and refund cases; access rules proven at database level, not screen level.
 - Slice 3: existing rows read identically; new fields empty, shown as unknown, never zero.
-- Slice 5: no second attempt offered while one may still pay; switch-off leaves verification and refunds working.
+- Slice 5: no second attempt offered while one may still pay; switch-off leaves verification and refunds working. Isolated tests must crash before commit, between local writes and after commit/before delivery; simulate receiver downtime, duplicate delivery, concurrent revisions, lost acknowledgments and recovery. Assert no committed collection revision lacks a durable event or approved recoverable evidence; no double credit; one converged receiver record per collection revision; no payment failure caused by receiver downtime. Prove rollback/replay and ordered revision convergence with real transactions, not source pins.
 - Slice 6: non-management account gets nothing from the data layer; overview readable in five seconds; mixed currencies never added; stale and partial data labelled.
 - Slice 7: prompt-injection and escalation tests fail closed; reports identical with AI off.
 - Final: architecture review plus a human experience review by Max and Nikki.
@@ -106,12 +113,39 @@ read-only pull endpoint: scoped token, property/entity filter, cursor + pages
 | Omise, PromptPay, Wise eligibility and pricing | Unverified | Official provider confirmation only; nothing assumed |
 | 3% reception card surcharge | Unverified legality | Unchanged |
 | Receiver compatibility | Unverified | Contract may need a v2 after the Archives review |
+| Payment committed without durable sync evidence | Integrity risk | Same-transaction event preferred; alternative requires proven durable reconstruction and monitored recovery; actual mechanism is not implemented |
 | Briefing recipients | Decision | Which named managers receive mandatory alerts |
 
 ## 9. Decisions requested
 
 1. Accept this v1.4 amendment as the roadmap of record.
-2. Slice 1 scope review: option A, B or C in section 2.
-3. Whether an isolated backend may be planned as the prerequisite for Slice 2.
+2. Slice 1 scope review: Option A selected; register update deferred until the next explicitly approved slice.
+3. Isolated backend planning: authorized on 18 Dec 2026. Provisioning, migrations, deployment and runtime execution remain unauthorized.
+4. Formal Slice 1 acceptance remains pending. Max's latest message recommends accepting the roadmap and closing Slice 1, but explicitly grants no further approval; do not mark either accepted from that recommendation.
 
 Nothing further will be built until a slice is explicitly approved.
+
+
+## 10. Isolated backend prerequisite — planning authorized, creation not authorized
+
+Purpose: exercise actual CampStay payment handlers, database constraints and role boundaries without reaching the operational backend. This is a test environment, not a competing product or a shared runtime. No changes to the existing preview connection, published app, live credentials, cron or deferred reconciliation key.
+
+### Proposed preparation sequence within Slice 2
+
+1. Establish a separately approved, independently addressed test backend. A structure-only Lovable Cloud remix is a documented candidate, not an action authorized here. Before approving that route, confirm destination isolation, controllable outbound behavior, applicable costs and supported test deployment access. Do not assume a remix alone makes testing safe. If these controls cannot be demonstrated, stop and propose another isolated environment for approval.
+2. Review migration history and function source before any copy or deployment: remove or neutralize production destinations in the isolated copy, prohibit copying integration secrets or real accounts, and keep scheduled jobs and notifications disabled. No production database export or guest-file copying. Seed synthetic properties, users, bookings, obligations and attempts only.
+3. Use independent test authentication and test-only provider credentials after separate authorization. Initially use provider fixtures through an injected test transport; actual provider sandbox requests require explicit approval. No live payment links, charges, refunds, email, push, WhatsApp or external receiver calls.
+4. Run target-identity checks before every write/test: fail closed if the backend matches production, credentials are live, a production destination is reachable, or required isolation evidence is absent. Restrict outbound network access to approved test destinations; configuration labels alone are insufficient.
+5. Execute real handler/database behavior against synthetic records: duplicate and concurrent notices, overlapping attempts, late payments after cancellation/expiration, unknown status, verified amount/currency mismatch, ledger write failure/recovery, partial refunds, staff-recorded transfers and management-only aggregate access. Source pins remain supplemental evidence only.
+6. Produce a redacted results register distinguishing fixture execution, database enforcement and any separately authorized provider sandbox tests. No claim of end-to-end provider validation from fixtures alone.
+
+### Authorization and acceptance gates
+
+- This answer authorizes planning only. Separate explicit Slice 2 approval must enumerate provisioning, allowed file paths, isolated migrations/functions, test credentials, costs and permitted external test calls. Nothing starts merely because the plan is presented.
+- Before provisioning: approve the environment choice, owner/access, cost ceiling, cleanup approach and migration/outbound review. Current availability, cost and enforcement capability remain unverified; no environment was created or inspected here.
+- Before runtime tests: demonstrate distinct backend identity, no copied PII/secrets, blocked production egress, synthetic-only data, independent credentials and disabled outbound jobs/notifications. Failure of any check blocks execution.
+- During tests: abort on any production request, unexpected communication, live credential detection, unexplained duplicate credit, property-scope leak or missing durable payment evidence. Preserve only redacted synthetic diagnostics.
+- Rollback: stop isolated runners and jobs, revoke test-only credentials and remove approved isolated resources according to the agreed cleanup procedure. Never restore, reset or delete production as test cleanup.
+- Completion requires reproducible behavioral results and human review; provisioning is not evidence that Slice 2 passed. Slice 1 remains built/synthetically tested with acceptance pending; Slices 2–8 remain unbuilt and unauthorized.
+
+Only the plan was amended for these decisions. No register, roadmap, project knowledge, application code, backend, credentials, external service or live routing was changed. Lamai Core and Lamai Archives remain untouched and uninspected.
