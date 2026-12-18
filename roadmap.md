@@ -49,3 +49,8 @@
 - [x] Corrected the one deposit paid on a retried checkout that never reached the ledger
 - [x] Retried checkouts now settle on the ledger; failed ledger writes are flagged instead of dropped
 - [ ] Live retried-checkout payment not exercised (needs a real card payment)
+
+# Room-swap audit repair (Dec 18 2026)
+- [x] Fix live swap audit column and staff-source attribution; preserve existing swap safeguards
+- [x] 12 room-move/audit regression checks pass; live function uses the correct actor/source and retains guards; build clean
+- [ ] Actual staff room-swap click-through: requires authorized staff to retry; no live booking moved during repair

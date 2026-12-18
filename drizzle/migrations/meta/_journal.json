@@ -330,6 +330,13 @@
       "when": 1795583510085,
       "tag": "0046_reset_sandbox_static_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797576397593,
+      "tag": "0047_fix_room_swap_audit_actor",
+      "breakpoints": true
     }
   ]
 }
