@@ -61,3 +61,10 @@
 - [x] 71 payment tests pass, including 8 real-handler synthetic cases; browser checks cover return/reopen/poll/checkout race and blocked unpaid links; build clean
 - [x] Deployed only guest-payment-link; live invalid-token request rejected with 400; no charge, message or settled-record changes
 - [ ] Real paid-link return not exercised: needs an authorized real checkout; frontend changes await publishing
+
+# OpenRail Slice 3 — weekly reconciliation screen (Dec 21 2026)
+- [x] Management-only, read-only weekly screen: each booking's balance against recorded payments, with review flags; database refuses non-management
+- [x] 17 rule tests pass
+- [ ] Signed-in manager/admin click-through not done (staff authenticator gate)
+- [ ] Live database rule changes: held until Max says which (Front Desk payment access, viewer payment-link access, weekly reconciliation job key)
+- [ ] Booking screens overstate the balance on a live booking with a fully refunded payment (surfaced by the mismatch flag; not changed)

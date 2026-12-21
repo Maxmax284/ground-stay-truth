@@ -33,6 +33,7 @@ const routeTitleKeys: Record<string, string> = {
   "/messages": "nav.messages",
   "/notifications": "nav.notifications",
   "/adjustments": "nav.adjustments",
+  "/reconciliation": "nav.reconciliation",
   "/ops-console": "nav.opsConsole",
 };
 

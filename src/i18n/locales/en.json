@@ -79,7 +79,8 @@
     "arrivalIntel": "Arrival Intelligence",
     "adminBooking": "New Booking",
     "adminBookingFlow": "Admin Booking Flow",
-    "bookingHistory": "Booking history"
+    "bookingHistory": "Booking history",
+    "reconciliation": "Reconciliation"
   },
   "auth": {
     "signIn": "Sign in",
@@ -2439,5 +2440,52 @@
     "editBooking": "Edit booking guest",
     "save": "Save name",
     "cancel": "Keep current name"
+  },
+  "reconciliation": {
+    "title": "Weekly reconciliation",
+    "subtitle": "Each booking's balance against the payments actually recorded. Read-only — nothing here changes a booking or a payment.",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "campTime": "Thailand time",
+    "tiles": {
+      "needsReview": "Needs review",
+      "outstanding": "Still owed",
+      "received": "Recorded as kept",
+      "settled": "Settled"
+    },
+    "filterAttention": "Needs review",
+    "filterAll": "All bookings",
+    "search": "Search guest or room…",
+    "error": "Could not load this week. This screen is for managers and admins only.",
+    "retry": "Try again",
+    "empty": "No bookings or payments in this week.",
+    "emptyAttention": "Nothing needs review this week.",
+    "emptyFilter": "No bookings match.",
+    "guest": "Guest",
+    "open": "Open",
+    "cols": {
+      "expected": "Should be paid",
+      "received": "Recorded as kept",
+      "credit": "Overpaid by",
+      "balance": "Still owed"
+    },
+    "status": {
+      "attention": "Needs review",
+      "due": "Balance due",
+      "settled": "Settled",
+      "closed": "Closed"
+    },
+    "flags": {
+      "overpaid": "Overpaid",
+      "unpaid_after_checkout": "Checked out still owing",
+      "money_held_on_cancelled": "Money held on a cancelled booking",
+      "no_payment_recorded": "Confirmed with no payment recorded",
+      "no_price": "No price on the booking",
+      "unverified_card": "Card payment with no provider proof",
+      "balance_mismatch": "Booking screens show a different balance"
+    },
+    "shownInApp": "they show {{amount}}",
+    "refunded": "Refunded: {{amount}}"
   }
 }

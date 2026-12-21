@@ -5950,6 +5950,21 @@ export type Database = {
           wifi_password: string
         }[]
       }
+      get_weekly_payment_reconciliation: {
+        Args: { _property_id?: string; _week_start: string }
+        Returns: {
+          booking_id: string
+          check_in: string
+          check_out: string
+          guest_name: string
+          pay_on_arrival: boolean
+          payments: Json
+          property_id: string
+          state: string
+          total_price: number
+          unit_name: string
+        }[]
+      }
       grant_admin_elevation: {
         Args: { _minutes?: number; _reason?: string; _subject_user_id?: string }
         Returns: string
