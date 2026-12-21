@@ -11,7 +11,6 @@
 // or the calendar and the assigner will disagree.
 // -----------------------------------------------------------------------------
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { emitAdminAlert } from "../_shared/adminAlert.ts";
 
 const ALLOWED_ORIGINS = [
   Deno.env.get("SITE_URL") || "https://www.lmtcampstay.com",
@@ -84,11 +83,9 @@ Deno.serve(async (req) => {
     const picked = row?.unit_id ?? null;
 
     if (!picked) {
-      await emitAdminAlert(
-        "room_assignment_needed",
-        `No unit could be assigned for the requested dates — ${row?.available_count ?? 0} of ${row?.total_count ?? 0} units free.`,
-        { deepLink: "/calendar", context: { available_count: row?.available_count ?? 0, total_count: row?.total_count ?? 0 } },
-      );
+      // No staff alert here: this endpoint is a read-only availability check
+      // that runs while someone browses dates. A sold-out answer is not a
+      // booking left without a room, so it must never page the admins.
       return new Response(
         JSON.stringify({
           available: false,

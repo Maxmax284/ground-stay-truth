@@ -5977,6 +5977,18 @@ export type Database = {
         Args: { _link_id: string }
         Returns: number
       }
+      inquiry_price_bounds: {
+        Args: {
+          _check_in: string
+          _check_out: string
+          _num_guests: number
+          _unit_id: string
+        }
+        Returns: {
+          price_ceiling: number
+          price_floor: number
+        }[]
+      }
       is_manual_offline_payment_row: {
         Args: {
           _method: string

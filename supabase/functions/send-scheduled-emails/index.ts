@@ -59,15 +59,18 @@ Deno.serve(async (req) => {
         "email_deposit_reminder_enabled", "email_welcome_enabled",
         "wifi_network_name", "wifi_password",
         "house_rules_summary", "emergency_contact_name", "emergency_contact_phone",
+        "deposit_percentage", "currency_symbol",
       ]);
 
     const policyMap = new Map((policies ?? []).map((p: any) => [p.key, String(p.value).replace(/^"|"$/g, "")]));
     const checkinTime = policyMap.get("earliest_checkin_time") || "16:00";
     const depositRemindersEnabled = policyMap.get("email_deposit_reminder_enabled") !== "false";
     const welcomeEnabled = policyMap.get("email_welcome_enabled") !== "false";
+    const depositPercentage = Number(policyMap.get("deposit_percentage") ?? 100);
+    const currencySymbol = policyMap.get("currency_symbol") || "฿";
 
     // Helper to send email
-    async function sendEmail(templateKey: string, recipientEmail: string, bookingId: string, language: string, data: Record<string, any>) {
+    async function sendEmail(templateKey: string, recipientEmail: string, bookingId: string, language: string, data: Record<string, any>, idempotencyKey?: string) {
       try {
         const result = await sendAppEmail({
           templateName: templateKey,
@@ -75,6 +78,7 @@ Deno.serve(async (req) => {
           bookingId,
           language,
           templateData: data,
+          idempotencyKey: idempotencyKey ?? null,
         });
         return result.sent || ("skipped" in result && result.skipped === true);
       } catch (e) {
@@ -154,16 +158,52 @@ Deno.serve(async (req) => {
         // Send at ~12h and ~24h marks (with 1h tolerance window)
         const shouldSend12 = hoursSince >= 11 && hoursSince < 13;
         const shouldSend24 = hoursSince >= 23 && hoursSince < 25;
-        const templateKey = shouldSend12 ? "deposit_reminder_12h" : shouldSend24 ? "deposit_reminder_24h" : null;
+        const reminderKind = shouldSend12 ? "12h" : shouldSend24 ? "24h" : null;
 
-        if (templateKey) {
-          const sent = await sendEmail(templateKey, guestEmail, booking.id,
+        if (reminderKind) {
+          // Both nudges use the one registered template, "deposit_reminder".
+          // The 12h nudge shares the default key with the reminder sent by
+          // expire-stale-bookings so a guest never gets two at once; the 24h
+          // nudge has its own key so it still goes out.
+          const recipientScope = String(guestEmail).toLowerCase();
+          const idempotencyKey = reminderKind === "12h"
+            ? `deposit_reminder-${booking.id}-${recipientScope}`
+            : `deposit_reminder_24h-${booking.id}-${recipientScope}`;
+
+          // The window spans two hourly runs — never send the same nudge twice.
+          const { data: alreadySent } = await supabase
+            .from("email_send_log")
+            .select("message_id")
+            .eq("status", "sent")
+            .eq("metadata->>idempotency_key", idempotencyKey)
+            .limit(1);
+          if (alreadySent?.length) continue;
+
+          // Quote the deposit actually owed (the pending deposit row), and
+          // only fall back to the policy percentage when there is none.
+          const { data: pendingDeposit } = await supabase
+            .from("payments")
+            .select("amount")
+            .eq("booking_id", booking.id)
+            .eq("payment_type", "deposit")
+            .eq("status", "pending")
+            .order("created_at", { ascending: false })
+            .limit(1);
+          const depositAmount = pendingDeposit?.length
+            ? Number(pendingDeposit[0].amount)
+            : Math.round((Number(booking.total_price || 0) * depositPercentage) / 100);
+          const depositFormatted = depositAmount > 0
+            ? `${currencySymbol}${depositAmount.toLocaleString("en-US", { maximumFractionDigits: 2 })}`
+            : undefined;
+
+          const sent = await sendEmail("deposit_reminder", guestEmail, booking.id,
             (booking as any).profiles?.preferred_language || "en", {
               guest_name: (booking as any).profiles?.full_name || "Guest",
               unit_name: (booking as any).units?.name || "Your Unit",
-              total_price: booking.total_price,
               check_in: booking.check_in,
-            });
+              check_out: booking.check_out,
+              deposit_amount: depositFormatted,
+            }, idempotencyKey);
           if (sent) depositRemindersSent++;
         }
       }
