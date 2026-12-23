@@ -272,7 +272,8 @@
       "seasonal": "シーズン",
       "weekend": "週末",
       "base": "基本料金"
-    }
+    },
+    "minBillableNote": "このお部屋は、ご利用人数が少ない場合でも{{count}}名分の料金となります。お一人様の場合は、シングルルームの方がお安くなります。"
   },
   "policyLabels": {
     "soft_hold_expiration_hours": "仮予約の有効期限（時間）",

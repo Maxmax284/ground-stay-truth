@@ -313,7 +313,7 @@
     },
     "longStayDiscount": "Long-stay ({{tier}}, {{pct}}%)",
     "loyaltyDiscount": "Loyalty ({{tier}}, {{pct}}%)",
-    "minBillableNote": "Pricing is based on a {{count}}-person minimum charge."
+    "minBillableNote": "This room is priced for {{count}} guests, even if fewer stay. Travelling solo? A Single room costs less."
   },
   "policyLabels": {
     "soft_hold_expiration_hours": "Soft Hold Expiration (hours)",
@@ -499,6 +499,32 @@
       "underOneHour": "under 1h left",
       "hoursOverdue": "{{count}}h overdue",
       "justExpired": "just expired"
+    },
+    "fixPrice": {
+      "title": "Fix price",
+      "hint": "Paid money stays. Only the balance changes.",
+      "intro": "Change the total on a booking that is already paid. Money already paid stays as it is — only what's owed at reception changes.",
+      "chargedNow": "Charged now",
+      "alreadyPaid": "Already paid",
+      "why": "1. Why",
+      "reasonSolo": "Solo guest — single rate",
+      "reasonWrongRate": "Wrong rate charged",
+      "reasonOther": "Other",
+      "newPrice": "2. New total",
+      "useRate": "Use a room rate",
+      "rateOwnRoom": "This room, charged for {{count}} guest only",
+      "rateOf": "{{room}} rate",
+      "amountLabel": "New total in baht",
+      "amountPlaceholder": "Or type the new total",
+      "note": "Staff note",
+      "notePlaceholder": "What was agreed, and with whom. Guests never see this.",
+      "newTotal": "New total",
+      "staysPaid": "Stays paid",
+      "owedAtReception": "Owed at reception",
+      "footnote": "Logged with your name. The guest is not messaged — tell them yourself.",
+      "confirm": "Confirm new price",
+      "failed": "Price was not changed.",
+      "done": "Price fixed. New total {{amount}}."
     },
     "discount": {
       "apply": "Apply discount",

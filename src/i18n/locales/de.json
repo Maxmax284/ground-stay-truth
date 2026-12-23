@@ -293,7 +293,8 @@
       "seasonal": "Saisonal",
       "weekend": "Wochenende",
       "base": "Grundpreis"
-    }
+    },
+    "minBillableNote": "Dieses Zimmer wird für {{count}} Gäste berechnet, auch wenn weniger anreisen. Allein unterwegs? Ein Single-Zimmer ist günstiger."
   },
   "policyLabels": {
     "soft_hold_expiration_hours": "Ablauf vorläufige Reservierung (Stunden)",

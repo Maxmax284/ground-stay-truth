@@ -16,3 +16,4 @@
 
 - Online checkout uses `_shared/depositOnly.ts`: self-service stays deposit-only; manual balance links require server-derived admin/manager authorization, fee acknowledgment and explicit metadata. Modify Stay never dispatches links; retain payment verification/webhooks for reconciliation.
 - Stripe checkout sessions reach the payments ledger only through `_shared/sessionPayment.ts` (match by session, re-point an abandoned attempt of the same link, throw on write failure) — a retried checkout must never be dropped silently.
+- Price changes after a recorded payment go only through `_shared/priceCorrection.ts` (apply-booking-adjustment `correct_price`, admin/manager + property check, never below room money kept) — so a correction can never create a refund or touch paid rows.

@@ -72,7 +72,9 @@ import { ApplyDiscountDialog } from "@/components/ApplyDiscountDialog";
 import { BookingAdjustmentsCard } from "@/components/BookingAdjustmentsCard";
 import { getDiscountEligibility, DISCOUNT_TOOLTIP_HELP } from "@/lib/discountEligibility";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lock, Percent as PercentIcon } from "lucide-react";
+import { Lock, Pencil, Percent as PercentIcon } from "lucide-react";
+import { FixPriceDialog } from "@/components/FixPriceDialog";
+import { hasMoneyRecorded } from "../../supabase/functions/_shared/priceCorrection";
 import { getBookingDeadline } from "@/lib/bookingDeadline";
 import { ExtendDeadlineDialog } from "@/components/ExtendDeadlineDialog";
 import { ModifyStayDialog } from "@/components/ModifyStayDialog";
@@ -121,6 +123,7 @@ export function BookingDetailSheet({ bookingId, open, onOpenChange, isAdmin: isR
   // Portal activity is staff-only telemetry; RLS limits reads to admin/manager.
   const canSeePortalActivity = role === "admin" || role === "manager";
   const [discountOpen, setDiscountOpen] = useState(false);
+  const [fixPriceOpen, setFixPriceOpen] = useState(false);
 
   // Central eligibility helper — same rule everywhere discounts are offered.
   const eligibility = useMemo(
@@ -129,6 +132,13 @@ export function BookingDetailSheet({ bookingId, open, onOpenChange, isAdmin: isR
   );
   const hasUnpaidLink = false; // link visibility lives in PaymentLinkManager; edge fn revokes if present
   const discountBlockedReason = eligibility.allowed ? null : eligibility.reason;
+  // Once money is recorded the discount locks; managers/admins get "Fix price"
+  // in the same spot instead (server re-checks role, property and the paid floor).
+  const canFixPrice =
+    canApplyDiscount &&
+    !!booking &&
+    !["cancelled", "completed", "no_show"].includes(booking.state as string) &&
+    hasMoneyRecorded(payments as any);
 
   // Single source of truth for hold / deposit clocks — honours staff overrides.
   const deadlineInfo = useMemo(
@@ -391,7 +401,22 @@ export function BookingDetailSheet({ bookingId, open, onOpenChange, isAdmin: isR
               policies={policies}
             />
           )}
-          {canApplyDiscount && (
+          {canFixPrice && (
+            <div className="flex flex-col items-end gap-1">
+              <Button
+                variant="outline"
+                className="h-11 border-primary/50"
+                onClick={() => setFixPriceOpen(true)}
+              >
+                <Pencil className="h-4 w-4 mr-2" />
+                {t("bookingDetail.fixPrice.title", { defaultValue: "Fix price" })}
+              </Button>
+              <p className="text-[10px] text-muted-foreground italic">
+                {t("bookingDetail.fixPrice.hint", { defaultValue: "Paid money stays. Only the balance changes." })}
+              </p>
+            </div>
+          )}
+          {canApplyDiscount && !canFixPrice && (
             <div className="flex flex-col items-end gap-1">
               <TooltipProvider>
                 <Tooltip>
@@ -435,6 +460,15 @@ export function BookingDetailSheet({ bookingId, open, onOpenChange, isAdmin: isR
           hasUnpaidLink={hasUnpaidLink}
           policies={policies}
         />
+        {canFixPrice && (
+          <FixPriceDialog
+            open={fixPriceOpen}
+            onOpenChange={setFixPriceOpen}
+            booking={booking as any}
+            payments={payments as any}
+            policies={policies}
+          />
+        )}
         <ExtendDeadlineDialog
           bookingId={booking.id}
           state={booking.state as string}

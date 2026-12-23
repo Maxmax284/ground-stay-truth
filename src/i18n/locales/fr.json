@@ -293,7 +293,8 @@
       "seasonal": "Saisonnier",
       "weekend": "Week-end",
       "base": "Tarif de base"
-    }
+    },
+    "minBillableNote": "Cette chambre est facturée pour {{count}} personnes, même si vous êtes moins nombreux. Vous voyagez seul ? Une chambre Single coûte moins cher."
   },
   "policyLabels": {
     "soft_hold_expiration_hours": "Expiration réservation provisoire (heures)",

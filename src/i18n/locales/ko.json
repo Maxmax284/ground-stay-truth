@@ -272,7 +272,8 @@
       "seasonal": "시즌",
       "weekend": "주말",
       "base": "기본 요금"
-    }
+    },
+    "minBillableNote": "이 객실은 더 적은 인원이 투숙해도 {{count}}인 요금이 적용됩니다. 혼자 오시나요? 싱글룸이 더 저렴합니다."
   },
   "policyLabels": {
     "soft_hold_expiration_hours": "임시 보류 만료 (시간)",

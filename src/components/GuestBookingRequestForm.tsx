@@ -464,12 +464,11 @@ export function GuestBookingRequestForm({ open, onOpenChange, defaultUnitId }: G
                 <span>{formatPrice(pricing.total, policies)}</span>
               </div>
               {pricing.billableGuests != null && pricing.actualGuests != null && pricing.billableGuests > pricing.actualGuests && (
-                <p className="text-xs text-muted-foreground italic">
+                <p role="note" className="rounded-md border border-warning/50 bg-warning/10 p-2 text-sm font-medium text-foreground">
                   {t("pricing.minBillableNote", {
                     count: pricing.billableGuests,
-                    defaultValue: "Pricing is based on a {{count}}-person minimum charge.",
+                    defaultValue: "This room is priced for {{count}} guests, even if fewer stay. Travelling solo? A Single room costs less.",
                   })}
-
                 </p>
               )}
             </div>

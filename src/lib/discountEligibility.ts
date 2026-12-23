@@ -35,11 +35,11 @@ export function getDiscountEligibility(
   if (paid) {
     return {
       allowed: false,
-      reason: "Locked — payment already recorded. Use the refund workflow instead.",
+      reason: "Locked — payment already recorded. Managers can use Fix price on the booking.",
     };
   }
   return { allowed: true, reason: null };
 }
 
 export const DISCOUNT_TOOLTIP_HELP =
-  "Apply a discretionary discount before any payment is recorded. Once a deposit hits, this locks and you must use the refund flow.";
+  "Apply a discretionary discount before any payment is recorded. Once a deposit hits, this locks — managers use Fix price on the booking instead.";

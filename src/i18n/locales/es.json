@@ -272,7 +272,8 @@
       "seasonal": "Estacional",
       "weekend": "Fin de semana",
       "base": "Tarifa base"
-    }
+    },
+    "minBillableNote": "Esta habitación se cobra para {{count}} huéspedes, aunque se alojen menos. ¿Viajas solo? Una habitación Single cuesta menos."
   },
   "policyLabels": {
     "soft_hold_expiration_hours": "Expiración reserva provisional (horas)",

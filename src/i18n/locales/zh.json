@@ -272,7 +272,8 @@
       "seasonal": "季节",
       "weekend": "周末",
       "base": "基本价格"
-    }
+    },
+    "minBillableNote": "此房间按 {{count}} 位客人计费，即使入住人数较少。独自出行？单人房更便宜。"
   },
   "policyLabels": {
     "soft_hold_expiration_hours": "临时保留到期（小时）",

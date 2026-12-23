@@ -7,9 +7,14 @@
 //                        update pending deposit + booking_fee amounts,
 //                        revoke unpaid payment links.
 //   - action: "void"   → mark adjustment voided, restore total, recompute.
+//   - action: "correct_price" → AFTER a payment is recorded: set a corrected
+//                        total that never drops below the money already paid
+//                        (so it can never create a refund). Paid rows are
+//                        left untouched; the change is logged as an adjustment.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { emitAdminAlert } from "../_shared/adminAlert.ts";
 import { corsPreflight, jsonResponse, getCorsHeaders } from "../_shared/cors.ts";
+import { decidePriceCorrection } from "../_shared/priceCorrection.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -22,6 +27,13 @@ interface ApplyBody {
   label: string;
   internalNote?: string;
   adjustmentType?: "discount" | "surcharge";
+}
+interface CorrectBody {
+  action: "correct_price";
+  bookingId: string;
+  newTotal: number;
+  reason: string;
+  internalNote?: string;
 }
 interface VoidBody {
   action: "void";
@@ -51,7 +63,7 @@ Deno.serve(async (req) => {
     return jsonResponse(req, { error: "admin or manager only" }, 403);
   }
 
-  let body: ApplyBody | VoidBody;
+  let body: ApplyBody | VoidBody | CorrectBody;
   try { body = await req.json(); } catch { return jsonResponse(req, { error: "Invalid JSON" }, 400); }
 
   try {
@@ -59,6 +71,8 @@ Deno.serve(async (req) => {
       return await handleApply(req, admin, user.id, body);
     } else if (body.action === "void") {
       return await handleVoid(req, admin, user.id, body);
+    } else if (body.action === "correct_price") {
+      return await handleCorrectPrice(req, admin, user.id, roleSet.has("admin"), body);
     }
     return jsonResponse(req, { error: "Unknown action" }, 400);
   } catch (e: any) {
@@ -223,34 +237,7 @@ async function handleApply(req: Request, admin: any, userId: string, body: Apply
 
   // 7. Visibility alert for large manual discounts (never blocks the operation).
   if (adjustmentType === "discount") {
-    try {
-      const { data: thRow } = await admin.from("policy_settings")
-        .select("value,property_id").eq("key", "large_adjustment_alert_threshold");
-      const th = (thRow ?? []).find((r: any) => r.property_id === booking.property_id)
-        ?? (thRow ?? []).find((r: any) => r.property_id == null);
-      const threshold = Number(String(th?.value ?? "10000").replace(/"/g, "")) || 10000;
-      if (amountCalc >= threshold) {
-        const { data: prof } = await admin.from("profiles").select("full_name,email").eq("user_id", userId).maybeSingle();
-        const { data: roleRows } = await admin.from("user_roles").select("role").eq("user_id", userId);
-        const role = (roleRows ?? []).map((r: any) => r.role).includes("admin") ? "admin" : "manager";
-        const operator = prof?.full_name || prof?.email || "Staff";
-        const guestName = booking.manual_guest_name || booking.guest_name || "Guest";
-        await emitAdminAlert(
-          "large_pricing_adjustment",
-          `Large pricing adjustment recorded: ฿${amountCalc.toLocaleString()} on ${booking.confirmation_number ?? bookingId} (${guestName}) by ${operator} (${role}). Reason: ${label}. Total ฿${originalTotal} → ฿${newTotal}.`,
-          {
-            referenceId: bookingId,
-            deepLink: `/bookings?booking=${bookingId}&adjustment=${adjRow.id}`,
-            triggeredBy: userId,
-            context: {
-              booking_id: bookingId, adjustment_id: adjRow.id, confirmation_number: booking.confirmation_number ?? null,
-              guest_name: guestName, amount: amountCalc, operator, role, reason: label,
-              applied_at: adjRow.applied_at, before_total: originalTotal, after_total: newTotal, threshold,
-            },
-          },
-        );
-      }
-    } catch (e) { console.warn("large adjustment alert skipped", e); }
+    await alertLargeAdjustment(admin, booking, userId, adjRow, amountCalc, label, originalTotal, newTotal);
   }
 
   return jsonResponse(req, {
@@ -261,6 +248,42 @@ async function handleApply(req: Request, admin: any, userId: string, body: Apply
     newDeposit,
     revokedLinks: revokedCount,
   });
+}
+
+
+/** Tell admins about a large manual price cut. Never blocks the operation. */
+async function alertLargeAdjustment(
+  admin: any, booking: any, userId: string, adjRow: any,
+  amountCalc: number, label: string, beforeTotal: number, afterTotal: number,
+) {
+  try {
+    const { data: thRow } = await admin.from("policy_settings")
+      .select("value,property_id").eq("key", "large_adjustment_alert_threshold");
+    const th = (thRow ?? []).find((r: any) => r.property_id === booking.property_id)
+      ?? (thRow ?? []).find((r: any) => r.property_id == null);
+    const threshold = Number(String(th?.value ?? "10000").replace(/"/g, "")) || 10000;
+    if (amountCalc >= threshold) {
+      const { data: prof } = await admin.from("profiles").select("full_name,email").eq("user_id", userId).maybeSingle();
+      const { data: roleRows } = await admin.from("user_roles").select("role").eq("user_id", userId);
+      const role = (roleRows ?? []).map((r: any) => r.role).includes("admin") ? "admin" : "manager";
+      const operator = prof?.full_name || prof?.email || "Staff";
+      const guestName = booking.manual_guest_name || booking.guest_name || "Guest";
+      await emitAdminAlert(
+        "large_pricing_adjustment",
+        `Large pricing adjustment recorded: ฿${amountCalc.toLocaleString()} on ${booking.confirmation_number ?? booking.id} (${guestName}) by ${operator} (${role}). Reason: ${label}. Total ฿${beforeTotal} → ฿${afterTotal}.`,
+        {
+          referenceId: booking.id,
+          deepLink: `/bookings?booking=${booking.id}&adjustment=${adjRow.id}`,
+          triggeredBy: userId,
+          context: {
+            booking_id: booking.id, adjustment_id: adjRow.id, confirmation_number: booking.confirmation_number ?? null,
+            guest_name: guestName, amount: amountCalc, operator, role, reason: label,
+            applied_at: adjRow.applied_at, before_total: beforeTotal, after_total: afterTotal, threshold,
+          },
+        },
+      );
+    }
+  } catch (e) { console.warn("large adjustment alert skipped", e); }
 }
 
 async function handleVoid(req: Request, admin: any, userId: string, body: VoidBody) {
@@ -333,4 +356,118 @@ async function handleVoid(req: Request, admin: any, userId: string, body: VoidBo
   });
 
   return jsonResponse(req, { success: true, newTotal, newDeposit });
+}
+
+// Price correction on a booking that already has money recorded.
+// Admin/manager only (checked by the caller) plus a property check for managers.
+async function handleCorrectPrice(req: Request, admin: any, userId: string, isAdmin: boolean, body: CorrectBody) {
+  const bookingId = typeof body.bookingId === "string" ? body.bookingId : "";
+  const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+  const internalNote = typeof body.internalNote === "string" ? body.internalNote.trim() : "";
+  if (!/^[0-9a-f-]{36}$/i.test(bookingId)) return jsonResponse(req, { error: "bookingId required" }, 400);
+  if (!reason || reason.length > 120) return jsonResponse(req, { error: "A reason is required (max 120 characters)" }, 400);
+  if (internalNote.length > 500) return jsonResponse(req, { error: "Note is too long (max 500 characters)" }, 400);
+  if (typeof body.newTotal !== "number") return jsonResponse(req, { error: "newTotal must be a number" }, 400);
+
+  const { data: booking, error: bErr } = await admin.from("bookings").select("*").eq("id", bookingId).maybeSingle();
+  if (bErr || !booking) return jsonResponse(req, { error: "Booking not found" }, 404);
+
+  if (!isAdmin && booking.property_id) {
+    const { data: allowed, error: accessErr } = await admin.rpc("has_property_access", {
+      _user_id: userId, _property_id: booking.property_id,
+    });
+    if (accessErr || allowed !== true) return jsonResponse(req, { error: "No access to this property" }, 403);
+  }
+
+  const { data: payments, error: pErr } = await admin
+    .from("payments").select("amount,status,payment_type,refund_amount").eq("booking_id", bookingId);
+  if (pErr) return jsonResponse(req, { error: "Could not read payments — nothing was changed" }, 503);
+
+  const currentTotal = Number(booking.total_price ?? 0);
+  const decision = decidePriceCorrection({
+    state: booking.state, currentTotal, newTotal: body.newTotal, payments: payments ?? [],
+  });
+  if (decision.ok === false) {
+    const status = decision.code === "INVALID_TOTAL" || decision.code === "NO_CHANGE" ? 400 : 409;
+    return jsonResponse(req, { error: decision.message, code: decision.code, roomPaid: decision.roomPaid }, status);
+  }
+
+  // 1. Move the total, only if nobody else changed it in the meantime.
+  const { data: moved, error: updErr } = await admin.from("bookings").update({
+    original_total: booking.original_total ?? decision.oldTotal,
+    total_price: decision.newTotal,
+  }).eq("id", bookingId).eq("total_price", booking.total_price).select("id");
+  if (updErr) return jsonResponse(req, { error: updErr.message }, 500);
+  if (!moved?.length) {
+    return jsonResponse(req, { error: "The price changed while you were working — reopen the booking and try again.", code: "STALE" }, 409);
+  }
+
+  // 2. Record it in the adjustment trail (guest-visible label, staff-only note).
+  const { data: adjRow, error: adjErr } = await admin.from("booking_adjustments").insert({
+    booking_id: bookingId,
+    adjustment_type: decision.adjustmentType,
+    value_type: "fixed",
+    value: decision.amount,
+    amount_calculated: decision.amount,
+    label: reason,
+    internal_note: internalNote || null,
+    applies_to: "accommodation_subtotal",
+    status: "active",
+    applied_by: userId,
+  }).select().single();
+  if (adjErr) {
+    // No trail, no change: put the total back.
+    await admin.from("bookings").update({
+      original_total: booking.original_total ?? null,
+      total_price: booking.total_price,
+    }).eq("id", bookingId);
+    return jsonResponse(req, { error: "Could not log the correction — the price was not changed." }, 500);
+  }
+
+  // 3. Unpaid links quote the old amount: revoke them.
+  const { data: revokedLinks } = await admin.from("payment_links")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("booking_id", bookingId).is("used_at", null).is("revoked_at", null).select("id");
+  const revokedCount = revokedLinks?.length ?? 0;
+  if (revokedCount > 0) {
+    await admin.from("payment_link_events").insert({
+      booking_id: bookingId,
+      event_type: "revoked_on_adjustment",
+      actor_role: isAdmin ? "admin" : "manager",
+      context: { adjustment_id: adjRow.id, revoked_count: revokedCount },
+    });
+  }
+
+  // 4. Audit (IDs and amounts only).
+  await admin.rpc("log_staff_audit_event", {
+    _event_type: "booking.price_correction.applied",
+    _severity: "medium",
+    _actor_id: userId,
+    _target_user_id: booking.guest_id,
+    _reason: reason,
+    _metadata: {
+      booking_id: bookingId,
+      adjustment_id: adjRow.id,
+      adjustment_type: decision.adjustmentType,
+      amount: decision.amount,
+      old_total: decision.oldTotal,
+      new_total: decision.newTotal,
+      room_paid: decision.roomPaid,
+      revoked_links: revokedCount,
+      internal_note: internalNote || null,
+    },
+  });
+
+  if (decision.adjustmentType === "discount") {
+    await alertLargeAdjustment(admin, booking, userId, adjRow, decision.amount, reason, decision.oldTotal, decision.newTotal);
+  }
+
+  return jsonResponse(req, {
+    success: true,
+    adjustment: adjRow,
+    oldTotal: decision.oldTotal,
+    newTotal: decision.newTotal,
+    roomPaid: decision.roomPaid,
+    revokedLinks: revokedCount,
+  });
 }
