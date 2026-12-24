@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const [{ data: bookings }, { data: maintenance }] = await Promise.all([
+    const [{ data: bookings }, { data: maintenance }, { data: segments }] = await Promise.all([
       admin
         .from("bookings")
         .select("unit_id, check_in, check_out")
@@ -85,11 +85,22 @@ Deno.serve(async (req) => {
         .in("unit_id", unitIds)
         .lt("start_date", check_out)
         .gt("end_date", check_in),
+      // Room-by-room segments: a guest moved mid-stay occupies the room they
+      // moved into, which the booking's own unit does not show.
+      admin
+        .from("booking_segments")
+        .select("unit_id, bookings!inner(state)")
+        .in("unit_id", unitIds)
+        .in("status", ["active", "pending"])
+        .in("bookings.state", BLOCKING_STATES)
+        .lt("starts_on", check_out)
+        .gt("ends_on", check_in),
     ]);
 
     const blockedUnitIds = new Set<string>();
     for (const b of bookings ?? []) blockedUnitIds.add((b as any).unit_id);
     for (const m of maintenance ?? []) blockedUnitIds.add((m as any).unit_id);
+    for (const sg of segments ?? []) blockedUnitIds.add((sg as any).unit_id);
 
     const calendarFreeUnits = unitIds.filter((id) => !blockedUnitIds.has(id));
     const calendarAvailable = calendarFreeUnits.length > 0;

@@ -334,9 +334,11 @@ function GridOverview({ cfg, contactUrl }: { cfg: StyleConfig; contactUrl: strin
                 <span style={{ fontSize: 10, padding: "2px 6px", borderRadius: 4, border: `1px solid ${badgeBorder(cfg.dark)}`, color: cfg.dark ? "#d1d5db" : "#374151", background: badgeBg(cfg.dark) }}>
                   {rt.capacity} guest{rt.capacity > 1 ? "s" : ""}
                 </span>
-                <span style={{ fontSize: 10, padding: "2px 6px", borderRadius: 4, border: `1px solid ${badgeBorder(cfg.dark)}`, color: cfg.dark ? "#d1d5db" : "#374151", background: badgeBg(cfg.dark) }}>
-                  {rt.unitCount} available
-                </span>
+                {rt.unitCount > 0 && (
+                  <span style={{ fontSize: 10, padding: "2px 6px", borderRadius: 4, border: `1px solid ${badgeBorder(cfg.dark)}`, color: cfg.dark ? "#d1d5db" : "#374151", background: badgeBg(cfg.dark) }}>
+                    {rt.unitCount} room{rt.unitCount === 1 ? "" : "s"}
+                  </span>
+                )}
                 {rt.min_nights > 1 && (
                   <span style={{ fontSize: 10, padding: "2px 6px", borderRadius: 4, border: `1px solid ${badgeBorder(cfg.dark)}`, color: cfg.dark ? "#d1d5db" : "#374151", background: badgeBg(cfg.dark) }}>
                     Min {rt.min_nights}n

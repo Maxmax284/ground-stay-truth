@@ -11,6 +11,66 @@
 // On-site / Premium Villa / Luxury Villa / Long Stay.
 // -----------------------------------------------------------------------------
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  addDaysIso,
+  bookableBlockedRanges,
+  isOutOfService,
+  mergeRanges,
+  type DateRange,
+} from "../_shared/groupAvailability.ts";
+
+const BLOCKING_STATES = ["inquiry", "soft_hold", "pending_approval", "pending_deposit", "confirmed", "checked_in"];
+
+/** Today's date at the camp (Asia/Bangkok), as YYYY-MM-DD. */
+function campToday(): string {
+  return new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Everything that keeps a room from being booked, per room: the booking's own
+ * dates, its room-by-room segments (a guest moved mid-stay occupies the room
+ * they moved INTO), and maintenance. Same three checks the database runs on
+ * write, so the calendar and the booking engine agree.
+ */
+async function loadRoomRanges(supabase: any, unitIds: string[], today: string) {
+  const [bookings, segments, maintenance] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select("unit_id, check_in, check_out")
+      .in("unit_id", unitIds)
+      .in("state", BLOCKING_STATES)
+      .gte("check_out", today),
+    supabase
+      .from("booking_segments")
+      .select("unit_id, starts_on, ends_on, bookings!inner(state)")
+      .in("unit_id", unitIds)
+      .in("status", ["active", "pending"])
+      .in("bookings.state", BLOCKING_STATES)
+      .gte("ends_on", today),
+    supabase
+      .from("maintenance_blocks")
+      .select("unit_id, start_date, end_date")
+      .in("unit_id", unitIds)
+      .gte("end_date", today),
+  ]);
+  if (bookings.error) throw bookings.error;
+  if (segments.error) throw segments.error;
+  if (maintenance.error) throw maintenance.error;
+
+  const occupied = new Map<string, DateRange[]>();
+  const closed = new Map<string, DateRange[]>();
+  for (const id of unitIds) { occupied.set(id, []); closed.set(id, []); }
+  for (const b of bookings.data ?? []) occupied.get(b.unit_id)?.push({ start: b.check_in, end: b.check_out });
+  for (const sg of segments.data ?? []) occupied.get(sg.unit_id)?.push({ start: sg.starts_on, end: sg.ends_on });
+  for (const m of maintenance.data ?? []) closed.get(m.unit_id)?.push({ start: m.start_date, end: m.end_date });
+
+  return {
+    /** Merged blocked ranges for one room (bookings + segments + maintenance). */
+    blockedFor: (id: string) => mergeRanges([...(occupied.get(id) ?? []), ...(closed.get(id) ?? [])]),
+    /** True when the room is closed for maintenance for most of the next month. */
+    outOfService: (id: string) => isOutOfService(closed.get(id) ?? [], today),
+  };
+}
 
 const ALLOWED_ORIGINS = [
   Deno.env.get("SITE_URL") || "https://ground-stay-truth.lovable.app",
@@ -110,9 +170,14 @@ Deno.serve(async (req) => {
         .order("sort_order");
       if (uErr) throw uErr;
 
+      const today = campToday();
+      const rooms = await loadRoomRanges(supabase, (units ?? []).map((u: any) => u.id), today);
+
       const roomTypes = (groups ?? []).map((g: any) => {
-        const groupUnits = (units ?? []).filter((u: any) => u.group_id === g.id);
-        const rep = groupUnits[0];
+        const allGroupUnits = (units ?? []).filter((u: any) => u.group_id === g.id);
+        // Count only rooms guests can actually be given (not under renovation).
+        const groupUnits = allGroupUnits.filter((u: any) => !rooms.outOfService(u.id));
+        const rep = groupUnits[0] ?? allGroupUnits[0];
         return {
           id: g.id,
           name: g.name,
@@ -150,25 +215,12 @@ Deno.serve(async (req) => {
         });
       }
 
-      const { data: bookings } = await supabase
-        .from("bookings")
-        .select("check_in, check_out")
-        .eq("unit_id", unitId)
-        .in("state", ["inquiry", "soft_hold", "pending_approval", "pending_deposit", "confirmed", "checked_in"])
-        .gte("check_out", new Date().toISOString().split("T")[0]);
+      const today = campToday();
+      const rooms = await loadRoomRanges(supabase, [unitId], today);
+      const roomRanges = [rooms.blockedFor(unitId)];
+      const blockedRanges = bookableBlockedRanges(roomRanges, today, addDaysIso(today, 366), unit.min_nights ?? 1);
 
-      const { data: maintenance } = await supabase
-        .from("maintenance_blocks")
-        .select("start_date, end_date")
-        .eq("unit_id", unitId)
-        .gte("end_date", new Date().toISOString().split("T")[0]);
-
-      const blockedRanges = [
-        ...(bookings ?? []).map((b: any) => ({ start: b.check_in, end: b.check_out })),
-        ...(maintenance ?? []).map((m: any) => ({ start: m.start_date, end: m.end_date })),
-      ];
-
-      return new Response(JSON.stringify({ unit, blockedRanges, currencySymbol }), {
+      return new Response(JSON.stringify({ unit, blockedRanges, roomRanges, currencySymbol }), {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
@@ -200,73 +252,24 @@ Deno.serve(async (req) => {
 
       const unitIds = (groupUnits ?? []).map((u: any) => u.id);
 
-      const { data: bookings } = await supabase
-        .from("bookings")
-        .select("unit_id, check_in, check_out")
-        .in("unit_id", unitIds)
-        .in("state", ["inquiry", "soft_hold", "pending_approval", "pending_deposit", "confirmed", "checked_in"])
-        .gte("check_out", new Date().toISOString().split("T")[0]);
+      const today = campToday();
+      const rooms = await loadRoomRanges(supabase, unitIds, today);
 
-      const { data: maintenance } = await supabase
-        .from("maintenance_blocks")
-        .select("unit_id, start_date, end_date")
-        .in("unit_id", unitIds)
-        .gte("end_date", new Date().toISOString().split("T")[0]);
+      // One anonymous list of blocked dates per room (no ids, no names) so the
+      // page can tell a guest how long they can stay WITHOUT changing rooms.
+      const roomRanges = unitIds.map((uid: string) => rooms.blockedFor(uid));
 
-      // Collect blocked ranges per unit
-      const unitBlockedMap = new Map<string, { start: string; end: string }[]>();
-      for (const uid of unitIds) {
-        const ranges = [
-          ...(bookings ?? []).filter((b: any) => b.unit_id === uid).map((b: any) => ({ start: b.check_in, end: b.check_out })),
-          ...(maintenance ?? []).filter((m: any) => m.unit_id === uid).map((m: any) => ({ start: m.start_date, end: m.end_date })),
-        ];
-        unitBlockedMap.set(uid, ranges);
-      }
-
-      // Intersection: a date is only blocked if every active sibling in the
-      // group is unavailable that night. We sweep day-by-day across the
-      // forward 12-month window the public embed cares about.
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      const horizon = new Date(today);
-      horizon.setUTCFullYear(horizon.getUTCFullYear() + 1);
-
-      const isNightBlocked = (uid: string, dayMs: number) => {
-        const ranges = unitBlockedMap.get(uid) ?? [];
-        return ranges.some((r) => {
-          const s = Date.parse(r.start);
-          const e = Date.parse(r.end);
-          return dayMs >= s && dayMs < e;
-        });
-      };
-
-      const groupBlocked: { start: string; end: string }[] = [];
-      let runStart: string | null = null;
-      let prevDayIso: string | null = null;
-      for (let d = new Date(today); d < horizon; d.setUTCDate(d.getUTCDate() + 1)) {
-        const dayMs = d.getTime();
-        const iso = d.toISOString().split("T")[0];
-        const allBlocked = unitIds.every((uid) => isNightBlocked(uid, dayMs));
-        if (allBlocked && !runStart) {
-          runStart = iso;
-        } else if (!allBlocked && runStart) {
-          // Close run — end-exclusive (use today's iso as end)
-          groupBlocked.push({ start: runStart, end: iso });
-          runStart = null;
-        }
-        prevDayIso = iso;
-      }
-      if (runStart) {
-        // Open run to horizon
-        groupBlocked.push({ start: runStart, end: horizon.toISOString().split("T")[0] });
-      }
+      // A night shows as open only when a single room is free that night as
+      // part of a gap long enough for the minimum stay.
+      const groupBlocked = bookableBlockedRanges(roomRanges, today, addDaysIso(today, 366), rep.min_nights ?? 1);
+      const inServiceCount = unitIds.filter((uid: string) => !rooms.outOfService(uid)).length;
 
       const unit = {
         ...rep,
         name: group?.name ?? rep.name,
       };
 
-      return new Response(JSON.stringify({ unit, blockedRanges: groupBlocked, currencySymbol, unitCount: unitIds.length }), {
+      return new Response(JSON.stringify({ unit, blockedRanges: groupBlocked, roomRanges, currencySymbol, unitCount: inServiceCount, totalCount: unitIds.length }), {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
@@ -297,7 +300,27 @@ Deno.serve(async (req) => {
       .eq("is_active", true)
       .order("sort_order");
 
-    return new Response(JSON.stringify({ units, properties: properties ?? [], groups: groups ?? [], currencySymbol }), {
+    // Flag rooms closed for renovation so the page doesn't count them as
+    // rooms a guest could be given.
+    const allIds = (units ?? []).map((u: any) => u.id);
+    const today = campToday();
+    const { data: closures, error: cErr } = allIds.length
+      ? await supabase
+          .from("maintenance_blocks")
+          .select("unit_id, start_date, end_date")
+          .in("unit_id", allIds)
+          .gte("end_date", today)
+      : { data: [], error: null };
+    if (cErr) throw cErr;
+    const unitsOut = (units ?? []).map((u: any) => ({
+      ...u,
+      in_service: !isOutOfService(
+        (closures ?? []).filter((m: any) => m.unit_id === u.id).map((m: any) => ({ start: m.start_date, end: m.end_date })),
+        today,
+      ),
+    }));
+
+    return new Response(JSON.stringify({ units: unitsOut, properties: properties ?? [], groups: groups ?? [], currencySymbol }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (err: any) {

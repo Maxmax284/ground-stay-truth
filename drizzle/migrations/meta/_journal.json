@@ -351,6 +351,13 @@
       "when": 1797834065627,
       "tag": "0049_weekly_payment_reconciliation_read",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798099054637,
+      "tag": "0050_assign_unit_respects_room_moves",
+      "breakpoints": true
     }
   ]
 }

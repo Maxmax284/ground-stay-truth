@@ -20,6 +20,7 @@ import { logClientError } from "@/lib/errorLogging";
 import { getStayCacheVersion, subscribeToStayCacheBust } from "@/lib/stayCacheBust";
 import lamaiLogo from "@/assets/lamai-logo.png";
 import Seo from "@/components/Seo";
+import { longestStayFrom, type DateRange } from "../../supabase/functions/_shared/groupAvailability";
 
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
@@ -40,6 +41,8 @@ interface UnitData {
   group_id: string | null;
   listing_category?: string | null;
   region?: string | null;
+  /** False when the room is closed for maintenance for most of the next month. */
+  in_service?: boolean;
 }
 
 type CategoryKey = "all" | "on_site" | "premium_villa" | "luxury_villa" | "long_stay";
@@ -64,7 +67,11 @@ interface GroupData {
   sort_order: number | null;
 }
 
-interface BlockedRange { start: string; end: string; }
+type BlockedRange = DateRange;
+
+/** What the calendar needs for one card: nights to cross out, plus each
+ *  room's own blocked dates so we can say how long one room stays free. */
+interface CardAvailability { blocked: BlockedRange[]; rooms: BlockedRange[][] | null; }
 
 export default function Stay() {
   const navigate = useNavigate();
@@ -74,7 +81,8 @@ export default function Stay() {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
   const [currencySymbol, setCurrencySymbol] = useState("฿");
-  const [blockedByUnit, setBlockedByUnit] = useState<Record<string, BlockedRange[]>>({});
+  const [blockedByUnit, setBlockedByUnit] = useState<Record<string, CardAvailability>>({});
+  const [availabilityFailed, setAvailabilityFailed] = useState<Record<string, boolean>>({});
   const [expandedUnit, setExpandedUnit] = useState<string | null>(null);
   const [category, setCategory] = useState<CategoryKey>("all");
   const [cacheV, setCacheV] = useState<string>(() => getStayCacheVersion());
@@ -178,18 +186,25 @@ export default function Stay() {
     }
     setExpandedUnit(unitId);
     if (!blockedByUnit[unitId]) {
+      setAvailabilityFailed((prev) => ({ ...prev, [unitId]: false }));
       try {
         // When the card represents a group of sibling units, ask for the
-        // group's intersected availability (a night is only blocked when
-        // every sibling is unavailable). Otherwise fall back to the single
-        // unit's own calendar.
+        // whole room type: a night is open only when one single room is free
+        // for a bookable stretch. Otherwise use the single unit's calendar.
         const query = groupId ? `?group_id=${groupId}&v=${cacheV}` : `?unit_id=${unitId}&v=${cacheV}`;
         const resp = await fetch(`${SUPABASE_URL}/functions/v1/get-availability${query}`, {
           headers: { apikey: SUPABASE_KEY },
         });
         const data = await resp.json();
-        setBlockedByUnit((prev) => ({ ...prev, [unitId]: data.blockedRanges ?? [] }));
-      } catch { /* silent */ }
+        if (!Array.isArray(data?.blockedRanges)) throw new Error("no availability");
+        setBlockedByUnit((prev) => ({
+          ...prev,
+          [unitId]: { blocked: data.blockedRanges, rooms: Array.isArray(data.roomRanges) ? data.roomRanges : null },
+        }));
+      } catch {
+        // Never paint an all-open calendar we could not load.
+        setAvailabilityFailed((prev) => ({ ...prev, [unitId]: true }));
+      }
     }
   };
 
@@ -366,24 +381,35 @@ export default function Stay() {
                         // don't see "Superior Twin 8 / 9 / 10" as three near-identical listings.
                         // Ungrouped units keep their individual cards.
                         const seenGroups = new Set<string>();
-                        const cards: { unit: UnitData; displayName: string; count: number }[] = [];
+                        const cards: { unit: UnitData; displayName: string; count: number; closed: number; groupId: string | null }[] = [];
                         for (const unit of sectionUnits) {
                           if (unit.group_id) {
                             if (seenGroups.has(unit.group_id)) continue;
                             seenGroups.add(unit.group_id);
                             const siblings = sectionUnits.filter((u) => u.group_id === unit.group_id);
                             const groupName = groups.find((g) => g.id === unit.group_id)?.name ?? unit.name;
-                            cards.push({ unit, displayName: groupName, count: siblings.length });
+                            // Rooms closed for renovation are not rooms we can hand out.
+                            const open = siblings.filter((u) => u.in_service !== false);
+                            cards.push({
+                              unit: open[0] ?? unit,
+                              displayName: groupName,
+                              count: open.length,
+                              closed: siblings.length - open.length,
+                              groupId: siblings.length > 1 ? unit.group_id : null,
+                            });
                           } else {
-                            cards.push({ unit, displayName: unit.name, count: 1 });
+                            cards.push({ unit, displayName: unit.name, count: 1, closed: 0, groupId: null });
                           }
                         }
-                        return cards.map(({ unit, displayName, count }) => (
+                        return cards.map(({ unit, displayName, count, closed, groupId }) => (
                           <UnitCard
                             key={unit.group_id ?? unit.id}
                             unit={unit}
                             displayName={displayName}
                             availableCount={count}
+                            closedCount={closed}
+                            groupId={groupId}
+                            availabilityFailed={!!availabilityFailed[unit.id]}
                             currencySymbol={currencySymbol}
                             expandedUnit={expandedUnit}
                             blockedByUnit={blockedByUnit}
@@ -529,13 +555,16 @@ function ExpandableDescription({ text }: { text: string }) {
   );
 }
 
-function UnitCard({ unit, displayName, availableCount, currencySymbol, expandedUnit, blockedByUnit, onToggleAvailability, onRequestBooking }: {
+function UnitCard({ unit, displayName, availableCount, closedCount = 0, groupId = null, availabilityFailed = false, currencySymbol, expandedUnit, blockedByUnit, onToggleAvailability, onRequestBooking }: {
   unit: UnitData;
   displayName?: string;
   availableCount?: number;
+  closedCount?: number;
+  groupId?: string | null;
+  availabilityFailed?: boolean;
   currencySymbol: string;
   expandedUnit: string | null;
-  blockedByUnit: Record<string, BlockedRange[]>;
+  blockedByUnit: Record<string, CardAvailability>;
   onToggleAvailability: (id: string, groupId?: string | null) => void;
   onRequestBooking: (id: string) => void;
 }) {
@@ -551,9 +580,14 @@ function UnitCard({ unit, displayName, availableCount, currencySymbol, expandedU
           <Home className="h-5 w-5 text-primary" />
           {title}
         </CardTitle>
-        {count > 1 && (
+        {(count > 1 || closedCount > 0) && (
           <p className="text-xs text-muted-foreground">
-            {count} rooms of this type — we'll assign one automatically
+            {count > 1
+              ? `${count} rooms of this type — we'll assign one automatically`
+              : count === 1
+                ? "1 room of this type open right now"
+                : "Closed for maintenance right now"}
+            {closedCount > 0 && count > 0 && ` (${closedCount} closed for maintenance)`}
           </p>
         )}
       </CardHeader>
@@ -578,7 +612,7 @@ function UnitCard({ unit, displayName, availableCount, currencySymbol, expandedU
           <p className="text-xs text-muted-foreground">+ {formatPriceSimple(unit.cleaning_fee, currencySymbol)} cleaning fee</p>
         )}
         <div className="flex gap-2 pt-1">
-          <Button size="sm" variant="outline" className="flex-1" onClick={() => onToggleAvailability(unit.id, count > 1 ? unit.group_id : null)}>
+          <Button size="sm" variant="outline" className="flex-1" onClick={() => onToggleAvailability(unit.id, groupId)}>
             <CalendarDays className="h-4 w-4 mr-1" />
             {expandedUnit === unit.id ? "Hide" : "Availability"}
           </Button>
@@ -586,33 +620,49 @@ function UnitCard({ unit, displayName, availableCount, currencySymbol, expandedU
             Request Booking <ArrowRight className="h-4 w-4 ml-1" />
           </Button>
         </div>
-        {expandedUnit === unit.id && <MiniCalendar blockedRanges={blockedByUnit[unit.id] ?? []} />}
+        {expandedUnit === unit.id && (
+          availabilityFailed ? (
+            <p className="mt-2 rounded-lg border p-3 text-xs text-muted-foreground" role="alert">
+              Couldn't load availability. Tap Availability again, or send a request and we'll confirm dates.
+            </p>
+          ) : blockedByUnit[unit.id] ? (
+            <MiniCalendar blockedRanges={blockedByUnit[unit.id].blocked} roomRanges={blockedByUnit[unit.id].rooms} />
+          ) : (
+            <Skeleton className="mt-2 h-40 w-full" />
+          )
+        )}
       </CardContent>
     </Card>
   );
 }
 
 /* Mini Calendar for availability preview */
-function MiniCalendar({ blockedRanges }: { blockedRanges: BlockedRange[] }) {
+function MiniCalendar({ blockedRanges, roomRanges }: { blockedRanges: BlockedRange[]; roomRanges: BlockedRange[][] | null }) {
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  const [arrival, setArrival] = useState<string | null>(null);
   const start = startOfMonth(month);
   const end = endOfMonth(month);
   const days = eachDayOfInterval({ start, end });
   const startDow = getDay(start);
 
-  const isBlocked = (date: Date) => {
-    const d = format(date, "yyyy-MM-dd");
-    return blockedRanges.some((r) => d >= r.start && d < r.end);
-  };
+  const isBlocked = (d: string) => blockedRanges.some((r) => d >= r.start && d < r.end);
+
+  // How long one single room stays free from the chosen arrival date — the
+  // booking engine never splits a stay across rooms, so neither do we.
+  const stay = useMemo(
+    () => (arrival && roomRanges ? longestStayFrom(roomRanges, arrival) : null),
+    [arrival, roomRanges],
+  );
+  const inStay = (d: string) => !!stay && !!arrival && d > arrival && (stay.checkOut === null || d < stay.checkOut);
 
   return (
     <div className="mt-2 rounded-lg border p-3 bg-muted/20 space-y-2">
       <div className="flex items-center justify-between">
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setMonth((m) => subMonths(m, 1))}>
+        <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Previous month" onClick={() => setMonth((m) => subMonths(m, 1))}>
           <ChevronLeft className="h-3.5 w-3.5" />
         </Button>
         <span className="text-xs font-medium">{format(month, "MMMM yyyy")}</span>
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setMonth((m) => addMonths(m, 1))}>
+        <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Next month" onClick={() => setMonth((m) => addMonths(m, 1))}>
           <ChevronRight className="h-3.5 w-3.5" />
         </Button>
       </div>
@@ -622,26 +672,52 @@ function MiniCalendar({ blockedRanges }: { blockedRanges: BlockedRange[] }) {
         ))}
         {Array.from({ length: startDow }).map((_, i) => <span key={`e-${i}`} />)}
         {days.map((day) => {
+          const iso = format(day, "yyyy-MM-dd");
           const past = isBefore(day, startOfDay(new Date())) && !isToday(day);
-          const blocked = isBlocked(day);
+          const blocked = isBlocked(iso);
           const today = isToday(day);
+          const picked = arrival === iso;
+          const reachable = inStay(iso);
+          // After an arrival is picked, nights that would need a room change fade out.
+          const outOfReach = !!stay && !!arrival && !picked && !reachable && !blocked && !past && iso > arrival;
+          const cls = `rounded py-0.5 text-[11px] ${
+            past ? "text-muted-foreground/30" :
+            blocked ? "bg-destructive/15 text-destructive line-through" :
+            picked ? "bg-primary text-primary-foreground font-bold" :
+            reachable ? "bg-primary/15 text-foreground" :
+            outOfReach ? "text-muted-foreground/40" :
+            today ? "bg-primary/10 text-primary font-bold" :
+            "text-foreground"
+          }`;
+          if (past || blocked || !roomRanges) {
+            return <span key={iso} className={cls}>{format(day, "d")}</span>;
+          }
           return (
-            <span
-              key={day.toISOString()}
-              className={`rounded py-0.5 text-[11px] ${
-                past ? "text-muted-foreground/30" :
-                blocked ? "bg-destructive/15 text-destructive line-through" :
-                today ? "bg-primary/10 text-primary font-bold" :
-                "text-foreground"
-              }`}
+            <button
+              key={iso}
+              type="button"
+              className={`${cls} hover:bg-primary/20 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary`}
+              aria-pressed={picked}
+              aria-label={`Arrive ${format(day, "d MMMM yyyy")}`}
+              onClick={() => setArrival(picked ? null : iso)}
             >
               {format(day, "d")}
-            </span>
+            </button>
           );
         })}
       </div>
+      {roomRanges && (
+        <p className="text-[11px] text-center text-muted-foreground" aria-live="polite">
+          {!arrival || !stay
+            ? "Tap your arrival date to see how long you can stay in one room."
+            : stay.checkOut === null
+              ? `Arriving ${format(new Date(`${arrival}T00:00:00`), "d MMM")}: open-ended, nothing booked after you yet.`
+              : `Arriving ${format(new Date(`${arrival}T00:00:00`), "d MMM")}: up to ${stay.nights} night${stay.nights === 1 ? "" : "s"}, check out by ${format(new Date(`${stay.checkOut}T00:00:00`), "d MMM")}.`}
+        </p>
+      )}
       <div className="flex gap-3 text-[10px] text-muted-foreground justify-center">
         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-destructive/30" /> Unavailable</span>
+        {arrival && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-primary/40" /> Your stay</span>}
         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-primary/30" /> Today</span>
       </div>
     </div>
