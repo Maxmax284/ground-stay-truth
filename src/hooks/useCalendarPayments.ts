@@ -22,7 +22,7 @@ export function useCalendarPayments(bookingIds: string[]) {
       // Aggregate by booking_id
       const map = new Map<string, number>();
       for (const p of data ?? []) {
-        map.set(p.booking_id, (map.get(p.booking_id) ?? 0) + Number(p.amount));
+        map.set(p.booking_id!, (map.get(p.booking_id!) ?? 0) + Number(p.amount));
       }
 
       const result: PaymentSummary[] = [];

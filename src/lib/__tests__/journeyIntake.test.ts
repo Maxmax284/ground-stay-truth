@@ -102,7 +102,7 @@ describe("safe merge — enrich, never destroy", () => {
     const result = mergeLegFields(staffLeg, { to_code: "HKT" }, "evidence_extracted");
     expect(result.updates).toEqual({});
     expect(result.conflicts).toHaveLength(1);
-    expect(result.conflicts[0].severity).toBe("critical");
+    expect(result.conflicts[0]!.severity).toBe("critical");
   });
 
   it("ignores arrival drift under fifteen minutes", () => {
@@ -146,9 +146,9 @@ describe("evidence extraction", () => {
       booking_reference: "QWE987",
     });
     expect(legs).toHaveLength(3);
-    expect(legs[0].operating_flight_number).toBe("BR3");
-    expect(legs[2].is_final_leg).toBe(true);
-    expect(legs[0].is_final_leg).toBe(false);
+    expect(legs[0]!.operating_flight_number).toBe("BR3");
+    expect(legs[2]!.is_final_leg).toBe(true);
+    expect(legs[0]!.is_final_leg).toBe(false);
   });
 
   it("drops rows that carry neither a number nor a route", () => {

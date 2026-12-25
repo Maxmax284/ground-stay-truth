@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { getAmenityIcon } from "@/lib/amenityIcons";
 import { Sparkles } from "lucide-react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "@/lib/router-compat";
 
 /** Embed-safe photo carousel: arrows on desktop, swipe on mobile, dots, no external deps. */
 function EmbedPhotoCarousel({
@@ -15,10 +15,10 @@ function EmbedPhotoCarousel({
   if (!photos.length) return null;
   const multi = photos.length > 1;
   const go = (n: number) => setIdx((n + photos.length) % photos.length);
-  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0]!.clientX; };
   const onTouchEnd = (e: React.TouchEvent) => {
     if (touchStartX.current == null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dx = e.changedTouches[0]!.clientX - touchStartX.current;
     if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
     touchStartX.current = null;
   };
@@ -190,7 +190,7 @@ export default function EmbedWidget() {
   return <SingleUnitWidget type={type} unitId={unitId} cfg={cfg} contactUrl={contactUrl} />;
 }
 
-function SingleUnitWidget({ type, unitId, cfg, contactUrl }: { type?: string; unitId?: string; cfg: StyleConfig; contactUrl: string }) {
+function SingleUnitWidget({ type, unitId, cfg, contactUrl }: { type?: string; unitId?: string | undefined; cfg: StyleConfig; contactUrl: string }) {
   const [unit, setUnit] = useState<UnitData | null>(null);
   const [blocked, setBlocked] = useState<BlockedRange[]>([]);
   const [currencySymbol, setCurrencySymbol] = useState("฿");
@@ -216,7 +216,7 @@ function SingleUnitWidget({ type, unitId, cfg, contactUrl }: { type?: string; un
       } catch (err: any) {
         if (cancelled) return;
         // One automatic retry for transient network errors (mobile, captive portals)
-        if (attempt === 0) return setTimeout(() => fetchData(1), 1200);
+        if (attempt === 0) { setTimeout(() => fetchData(1), 1200); return; }
         setError("Unable to load — please refresh");
       } finally {
         if (!cancelled) setLoading(false);
@@ -275,7 +275,7 @@ function GridOverview({ cfg, contactUrl }: { cfg: StyleConfig; contactUrl: strin
         }
       } catch (err: any) {
         if (cancelled) return;
-        if (attempt === 0) return setTimeout(() => fetchData(1), 1200);
+        if (attempt === 0) { setTimeout(() => fetchData(1), 1200); return; }
         setError("Unable to load — please refresh");
       } finally {
         if (!cancelled) setLoading(false);
@@ -525,7 +525,7 @@ function MiniCalendar({ blocked, cfg }: { blocked: BlockedRange[]; cfg: StyleCon
     return eachDayOfInterval({ start, end });
   }, [month]);
 
-  const startDow = getDay(days[0]);
+  const startDow = getDay(days[0]!);
   const today = startOfDay(new Date());
 
   const navStyle: React.CSSProperties = {

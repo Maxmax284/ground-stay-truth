@@ -29,7 +29,7 @@ type Diagnostics = {
   stripe_mode?: string;
   webhook_secret_configured?: boolean;
   webhook_health?: {
-    status?: string | null;
+    status?: string | null | undefined;
     last_received_at?: string | null;
     last_success_at?: string | null;
     last_failure_at?: string | null;
@@ -44,8 +44,8 @@ type Diagnostics = {
 type SelfTest = {
   ok?: boolean;
   stage?: string;
-  error?: string;
-  hint?: string;
+  error?: string | undefined;
+  hint?: string | undefined;
   message?: string;
   webhook_status?: number;
 };

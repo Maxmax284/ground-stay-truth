@@ -22,7 +22,7 @@ import {
 } from "../../../supabase/functions/_shared/sessionPayment";
 
 type Row = Record<string, any>;
-type Fail = { op: "select" | "update" | "insert"; message: string; code?: string };
+type Fail = { op: "select" | "update" | "insert"; message: string; code?: string | undefined };
 
 /** In-memory `payments` table with real filter and unique-key behaviour. */
 function ledger(seed: Row[] = []) {
@@ -49,8 +49,8 @@ function ledger(seed: Row[] = []) {
         hit.forEach((r) => Object.assign(r, values));
         return { data: returning ? hit.map((r) => ({ ...r })) : null, error: null };
       }
-      const key = values!.idempotency_key;
-      if (key != null && rows.some((r) => r.idempotency_key === key)) {
+      const key = values!["idempotency_key"];
+      if (key != null && rows.some((r) => r["idempotency_key"] === key)) {
         return { data: null, error: { message: "duplicate key value violates unique constraint", code: "23505" } };
       }
       const row = { provider_session_id: null, idempotency_key: null, ...values, id: `new-${nextId++}` };
@@ -71,7 +71,7 @@ function ledger(seed: Row[] = []) {
     rows,
     tables,
     failNext: (f: Fail) => failures.push(f),
-    recorded: (bookingId = "b1") => rows.filter((r) => r.booking_id === bookingId && r.status === "recorded"),
+    recorded: (bookingId = "b1") => rows.filter((r) => r["booking_id"] === bookingId && r["status"] === "recorded"),
     from: (table: string) => {
       tables.push(table);
       return {
@@ -90,7 +90,7 @@ const paid = (session: string, tx = `pi_${session}`) => ({
   bookingId: "b1", sessionId: session, transactionId: tx, linkKey: KEY,
   insert: { amount: 5731, method: "card", payment_type: "deposit" },
 });
-const total = (rows: Row[]) => rows.reduce((s, r) => s + Number(r.amount), 0);
+const total = (rows: Row[]) => rows.reduce((s, r) => s + Number(r["amount"]), 0);
 
 describe("a guest who abandons checkout and pays the next day is credited once", () => {
   it("the second session's payment lands on the first attempt's row", async () => {
@@ -107,7 +107,7 @@ describe("a guest who abandons checkout and pays the next day is credited once",
   it("the unpaid amount-owed row is never turned into a provider payment", async () => {
     const db = ledger([obligation()]);
     await settlePaidSession(db, paid("cs_1"));
-    expect(db.rows.find((r) => r.id === "owed")).toMatchObject({ status: "pending", provider: "manual", provider_session_id: null });
+    expect(db.rows.find((r) => r["id"] === "owed")).toMatchObject({ status: "pending", provider: "manual", provider_session_id: null });
     expect(db.recorded()).toHaveLength(1);
   });
 
@@ -147,9 +147,9 @@ describe("duplicate and simultaneous paid notices never double-credit", () => {
     const db = ledger([{ ...attempt("cs_a"), status: "recorded" }]);
     await trackCheckoutSession(db, { bookingId: "b1", sessionId: "cs_b", linkKey: KEY, expiresAt: "t", insert: { amount: 5731, payment_type: "deposit" } });
     await settlePaidSession(db, paid("cs_b"));
-    const sessions = db.recorded().map((r) => r.provider_session_id).sort();
+    const sessions = db.recorded().map((r) => r["provider_session_id"]).sort();
     expect(sessions).toEqual(["cs_a", "cs_b"]);
-    expect(db.rows.find((r) => r.provider_session_id === "cs_b")!.idempotency_key).toBe(sessionPaymentKey("cs_b"));
+    expect(db.rows.find((r) => r["provider_session_id"] === "cs_b")!["idempotency_key"]).toBe(sessionPaymentKey("cs_b"));
   });
 });
 
@@ -192,7 +192,7 @@ describe("boundaries of the settlement step", () => {
     const other = { ...attempt("cs_1"), id: "other", booking_id: "b2" };
     const db = ledger([other]);
     await settlePaidSession(db, { ...paid("cs_1"), linkKey: null });
-    expect(db.rows.find((r) => r.id === "other")!.status).toBe("pending");
+    expect(db.rows.find((r) => r["id"] === "other")!["status"]).toBe("pending");
     expect(db.recorded("b1")).toHaveLength(1);
   });
 
@@ -207,13 +207,13 @@ describe("boundaries of the settlement step", () => {
   it("as built today, a tracked attempt keeps its expected amount whatever the notice says was paid", async () => {
     const db = ledger([attempt("cs_1")]);
     await settlePaidSession(db, { ...paid("cs_1"), insert: { amount: 1, payment_type: "deposit" } });
-    expect(db.recorded()[0].amount).toBe(5731);
+    expect(db.recorded()[0]!["amount"]).toBe(5731);
   });
 
   it("a started checkout never reopens a recorded payment", async () => {
     const db = ledger([{ ...attempt("cs_a"), status: "recorded" }]);
     await trackCheckoutSession(db, { bookingId: "b1", sessionId: "cs_a", linkKey: KEY, expiresAt: "t", insert: {} });
     expect(db.rows).toHaveLength(1);
-    expect(db.rows[0].status).toBe("recorded");
+    expect(db.rows[0]!["status"]).toBe("recorded");
   });
 });

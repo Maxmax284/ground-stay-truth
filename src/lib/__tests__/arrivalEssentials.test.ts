@@ -26,7 +26,7 @@ describe("sortForArrival", () => {
   it("does not mutate the input", () => {
     const input = [entry("b", false, 2), entry("a", true, 1)];
     sortForArrival(input);
-    expect(input[0].name).toBe("b");
+    expect(input[0]!.name).toBe("b");
   });
 });
 

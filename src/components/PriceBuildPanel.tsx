@@ -14,10 +14,10 @@ import {
 
 interface Props {
   booking: PriceStoryBooking;
-  policies?: any[] | null;
+  policies?: any[] | null | undefined;
   addonTotal: number;
   /** Live add-on payment rows — decides whether the add-on line can say "airport pickup". */
-  addonRows?: Array<{ description?: string | null }>;
+  addonRows?: Array<{ description?: string | null | undefined }>;
   totalPaid: number;
   outstanding: number;
   credit: number;

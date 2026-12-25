@@ -24,7 +24,7 @@ export interface SuggestArgs {
 
 /** Base code of a locale tag: "fr-FR" -> "fr", "zh-Hans-CN" -> "zh". */
 export function baseLanguage(tag: string): string {
-  return (tag || "").toLowerCase().split(/[-_]/)[0];
+  return (tag || "").toLowerCase().split(/[-_]/)[0]!;
 }
 
 /**

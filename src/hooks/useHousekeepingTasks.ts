@@ -25,12 +25,12 @@ export function useHousekeepingTasks() {
 export function useUpdateHousekeepingTask() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status, notes, assigned_to }: { id: string; status?: string; notes?: string; assigned_to?: string | null }) => {
+    mutationFn: async ({ id, status, notes, assigned_to }: { id: string; status?: string | undefined; notes?: string | undefined; assigned_to?: string | null }) => {
       const updates: Record<string, any> = {};
-      if (status !== undefined) updates.status = status;
-      if (notes !== undefined) updates.notes = notes;
-      if (assigned_to !== undefined) updates.assigned_to = assigned_to;
-      if (status === "completed") updates.completed_at = new Date().toISOString();
+      if (status !== undefined) updates["status"] = status;
+      if (notes !== undefined) updates["notes"] = notes;
+      if (assigned_to !== undefined) updates["assigned_to"] = assigned_to;
+      if (status === "completed") updates["completed_at"] = new Date().toISOString();
 
       // Snapshot before the write so the audit trail has a real "before".
       const { data: prior } = await supabase

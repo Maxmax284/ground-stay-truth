@@ -109,7 +109,7 @@ export function useCalendarDragDrop({
         const originalIdx = flatUnits.findIndex((u) => u.id === ds.originalUnitId);
         const rowOffset = Math.round(dy / rowHeight);
         const targetIdx = Math.max(0, Math.min(flatUnits.length - 1, originalIdx + rowOffset));
-        targetUnitId = flatUnits[targetIdx].id;
+        targetUnitId = flatUnits[targetIdx]!.id;
       }
 
       const updated: DragState = { ...ds, dayOffset, resizeDelta, targetUnitId };

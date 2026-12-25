@@ -1,0 +1,614 @@
+{
+ "customizations": [
+  {
+   "token": "--fight-blue",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--fight-canvas",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--fight-dark",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--fight-gold",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--fight-red",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--fight-terracotta",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--info",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--info-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--journey-calm",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--journey-home",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--journey-island",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--journey-overlay-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--journey-scrim",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--journey-travel",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--shadow-card",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--success",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--success-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--warning",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--warning-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--accent (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--accent-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--background (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--border (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--card (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--card-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--destructive (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--destructive-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--input (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--muted (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--muted-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--popover (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--popover-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--primary (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--primary-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--ring (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--secondary (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--secondary-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sidebar-accent (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sidebar-accent-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sidebar-background (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sidebar-border (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sidebar-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sidebar-primary (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sidebar-primary-foreground (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sidebar-ring (project palette value)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes baro-pulse",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes bell-ring",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes board-flip",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes board-flip-soft",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes camp-led",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes clipboard-slide",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes counter-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes desk-sync-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes desk-sync-sweep",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes flap-drop",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes grease-drag",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes gs-progress",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes ink-press",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes intel-carousel-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes intel-crossfade-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes intel-flip-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes intel-pulse-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes intel-stack-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes intel-ticker-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes key-fob-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes key-pendulum",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes key-slip-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes key-slip-pull",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes key-slot-flash",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes kg-spotlight-pulse",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes logbook-ink",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes note-peek",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes pulse-glow-kf",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes radar-dash",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes radar-ping",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes radar-sweep",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes rhythm-pulse",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes rock-in",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes roundhouse-spin",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes route-sweep",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes shimmer-warm",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes slip-land",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes accordion-down",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes accordion-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes fade-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes scale-in",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes slide-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes slide-in-right",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes shake-subtle",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes bounce-badge",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes ken-burns",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes pulse-ring",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes title-in",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@keyframes shimmer",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-accordion-down",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-accordion-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-fade-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-scale-in",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-slide-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-slide-in-right",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-shake-subtle",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-bounce-badge",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-ken-burns",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-pulse-ring",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-title-in",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-page-entry",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color utility success",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color utility warning",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color utility info",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color utility fight-red",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color utility fight-gold",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color utility fight-dark",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "color utility sidebar",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "font-stat",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "container (centred, 2rem padding, 1400px)",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@layer base rules",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@layer components",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "@layer utilities",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "unlayered component classes (journey, ledger, radio, logbook, key rack, route ticker)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "Google Fonts @import (Oswald, Playfair Display, Source Sans 3)",
+   "source": "src/index.css",
+   "reappliedIn": "src/routes/__root.tsx"
+  }
+ ]
+}

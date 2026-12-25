@@ -4,7 +4,7 @@ import { ImagePlus, X, Loader2, GripVertical } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
-interface UnitPhotoUploadProps { unitId?: string; photos: string[]; onChange: (photos: string[]) => void; }
+interface UnitPhotoUploadProps { unitId?: string | undefined; photos: string[]; onChange: (photos: string[]) => void; }
 
 export function UnitPhotoUpload({ unitId, photos, onChange }: UnitPhotoUploadProps) {
   const { t } = useTranslation();
@@ -42,7 +42,7 @@ export function UnitPhotoUpload({ unitId, photos, onChange }: UnitPhotoUploadPro
   };
 
 
-  const removePhoto = async (url: string) => { const parts = url.split("/unit-photos/"); if (parts.length === 2) { await supabase.storage.from("unit-photos").remove([parts[1]]); } onChange(photos.filter((p) => p !== url)); };
+  const removePhoto = async (url: string) => { const parts = url.split("/unit-photos/"); if (parts.length === 2) { await supabase.storage.from("unit-photos").remove([parts[1]!]); } onChange(photos.filter((p) => p !== url)); };
 
   const handleFileDrop = (e: React.DragEvent) => { e.preventDefault(); if (dragIndex !== null) return; if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files); };
 
@@ -50,7 +50,7 @@ export function UnitPhotoUpload({ unitId, photos, onChange }: UnitPhotoUploadPro
   const handleReorderDragOver = useCallback((e: React.DragEvent, index: number) => { e.preventDefault(); setOverIndex(index); }, []);
   const handleReorderDrop = useCallback((e: React.DragEvent, dropIndex: number) => {
     e.preventDefault(); if (dragIndex === null || dragIndex === dropIndex) { setDragIndex(null); setOverIndex(null); return; }
-    const reordered = [...photos]; const [moved] = reordered.splice(dragIndex, 1); reordered.splice(dropIndex, 0, moved); onChange(reordered); setDragIndex(null); setOverIndex(null);
+    const reordered = [...photos]; const [moved] = reordered.splice(dragIndex, 1); reordered.splice(dropIndex, 0, moved!); onChange(reordered); setDragIndex(null); setOverIndex(null);
   }, [dragIndex, photos, onChange]);
   const handleReorderDragEnd = useCallback(() => { setDragIndex(null); setOverIndex(null); }, []);
 

@@ -67,7 +67,7 @@ const SELECT = `
   profiles!bookings_guest_id_profiles_fkey(full_name, email, phone)
 `;
 
-export type EmailOutcome = { sent: boolean; reason?: string };
+export type EmailOutcome = { sent: boolean; reason?: string | undefined };
 
 export function useCheckInDesk() {
   const { activePropertyId } = useProperty();
@@ -239,7 +239,7 @@ export function useDeskCheckIn() {
       completePickupToo,
     }: {
       booking: DeskBooking;
-      note?: string;
+      note?: string | undefined;
       completePickupToo?: boolean;
     }): Promise<EmailOutcome> => {
       if (completePickupToo && booking.pickup?.needsCompletion) {
@@ -292,7 +292,7 @@ export function useDeskCheckOut() {
       completePickupToo,
     }: {
       booking: DeskBooking;
-      note?: string;
+      note?: string | undefined;
       completePickupToo?: boolean;
     }): Promise<EmailOutcome> => {
       if (completePickupToo && booking.pickup?.needsCompletion) {

@@ -113,7 +113,7 @@ export function BookingFinancialSummary({ bookingId, totalPrice, propertyId, can
 
   const fmt = (n: number) => formatPrice(n, policies);
   const addonRows = liveAddonRows(payments ?? []);
-  const overall = OVERALL_LABEL[fin.overallStatus] ?? OVERALL_LABEL.awaiting_payment;
+  const overall = OVERALL_LABEL[fin.overallStatus] ?? OVERALL_LABEL["awaiting_payment"];
   // A cancelled / no-show stay owes nothing. What matters is money still held.
   const isVoid = bookingState === "cancelled" || bookingState === "no_show";
   // `bookingCollected` is already net of refunds (sumReceived subtracts
@@ -127,7 +127,7 @@ export function BookingFinancialSummary({ bookingId, totalPrice, propertyId, can
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <span className="text-xs uppercase tracking-wide text-muted-foreground">Money</span>
-            <Badge className={`text-xs border-0 ${overall.cls}`}>{overall.text}</Badge>
+            <Badge className={`text-xs border-0 ${overall!.cls}`}>{overall!.text}</Badge>
             {booking && (
               <PriceStoryBadge booking={booking} policies={policies} flag={discountFlags?.[booking.id]} />
             )}
@@ -313,7 +313,7 @@ function Row({
   paid: number;
   status: "paid" | "partial" | "pending" | "not_required";
   fmt: (n: number) => string;
-  hint?: string;
+  hint?: string | undefined;
 }) {
   return (
     <div className="flex items-center justify-between gap-2">

@@ -45,7 +45,7 @@ const AIRPORT_LABELS: Record<string, string> = {
 
 interface Props {
   bookingId: string;
-  guestName?: string;
+  guestName?: string | undefined;
   /** When the radar is already mounted elsewhere (e.g. the sheet's Travel tab). */
   hideRadar?: boolean;
 }

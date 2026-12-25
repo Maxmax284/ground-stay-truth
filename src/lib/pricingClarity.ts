@@ -43,8 +43,8 @@ export const ADDONS_HELPER = "Add-ons are billed separately from the room rate."
 
 /** The add-on obligations still counting toward the balance — mirrors calculateOutstanding. */
 export function liveAddonRows(
-  payments: Array<{ payment_type?: string | null; status?: string | null; description?: string | null }>
-): Array<{ description?: string | null }> {
+  payments: Array<{ payment_type?: string | null; status?: string | null | undefined; description?: string | null | undefined }>
+): Array<{ description?: string | null | undefined }> {
   return (payments ?? []).filter(
     (p) =>
       (p.payment_type ?? "") === "addon" &&
@@ -53,13 +53,13 @@ export function liveAddonRows(
 }
 
 /** Only claim "airport pickup" when every live add-on row actually is one. */
-export function isAllPickupAddons(rows: Array<{ description?: string | null }>): boolean {
+export function isAllPickupAddons(rows: Array<{ description?: string | null | undefined }>): boolean {
   return rows.length > 0 && rows.every((r) => /pickup/i.test(r.description ?? ""));
 }
 
 /** Data-driven add-on label: pickup only when the payment rows say pickup, neutral otherwise. */
 export function addonLine(
-  rows: Array<{ description?: string | null }>,
+  rows: Array<{ description?: string | null | undefined }>,
   addonTotal: number,
   fmt: (n: number) => string
 ): string | null {
@@ -69,7 +69,7 @@ export function addonLine(
     : `Add-ons: ${fmt(addonTotal)} billed separately from the room`;
 }
 
-export function addonHelper(rows: Array<{ description?: string | null }>): string {
+export function addonHelper(rows: Array<{ description?: string | null | undefined }>): string {
   return isAllPickupAddons(rows) ? PICKUP_HELPER : ADDONS_HELPER;
 }
 

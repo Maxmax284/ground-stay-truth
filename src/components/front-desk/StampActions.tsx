@@ -55,7 +55,7 @@ export function StampAction({
   const [confirm, setConfirm] = useState<null | "tm30" | "room">(null);
   const [paying, setPaying] = useState(false);
 
-  let button: JSX.Element | null = null;
+  let button: React.JSX.Element | null = null;
   if (kind === "passport") {
     button = booking.docCount > 0
       ? <Button size="sm" variant="outline" onClick={() => onOpen(booking.id)}>Review ID &amp; ink</Button>

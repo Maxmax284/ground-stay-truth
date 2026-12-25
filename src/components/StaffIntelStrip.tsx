@@ -94,7 +94,7 @@ export function StaffIntelStrip() {
     if (staffEntries.length === 0) return [];
     const result: IntelligenceEntry[] = [];
     for (let i = 0; i < Math.min(VISIBLE_COUNT, staffEntries.length); i++) {
-      result.push(staffEntries[(safeIndex + i) % staffEntries.length]);
+      result.push(staffEntries[(safeIndex + i) % staffEntries.length]!);
     }
     return result;
   }, [staffEntries, safeIndex]);
@@ -141,7 +141,7 @@ export function StaffIntelStrip() {
       if (weightedIndices.length === 0) return 0;
       let next: number, attempts = 0;
       do {
-        next = weightedIndices[Math.floor(Math.random() * weightedIndices.length)];
+        next = weightedIndices[Math.floor(Math.random() * weightedIndices.length)]!;
         attempts++;
       } while (next === prev && attempts < 10 && staffEntries.length > 1);
       return next;
@@ -244,11 +244,11 @@ export function StaffIntelStrip() {
   const totalDots = Math.min(staffEntries.length, 8);
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartRef.current = e.touches[0].clientX;
+    touchStartRef.current = e.touches[0]!.clientX;
   };
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (touchStartRef.current === null) return;
-    const diff = e.changedTouches[0].clientX - touchStartRef.current;
+    const diff = e.changedTouches[0]!.clientX - touchStartRef.current;
     if (Math.abs(diff) > 50) {
       handlePause();
       if (diff < 0) advance();

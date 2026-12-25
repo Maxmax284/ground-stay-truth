@@ -35,7 +35,7 @@ export function StayModificationHistory({
   policies,
 }: {
   bookingId: string;
-  policies?: any[];
+  policies?: any[] | undefined;
 }) {
   const { data: mods } = useStayModifications(bookingId);
   if (!mods || mods.length === 0) return null;
@@ -51,7 +51,7 @@ export function StayModificationHistory({
         return (
           <div key={m.id} className="space-y-1 border-l-2 border-border pl-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium">{KIND_LABELS[m.kind] ?? KIND_LABELS.other}</span>
+              <span className="text-sm font-medium">{KIND_LABELS[m.kind] ?? KIND_LABELS["other"]}</span>
               <Badge variant="outline" className="text-xs">
                 {PAYMENT_LABELS[m.payment_status] ?? m.payment_status}
               </Badge>

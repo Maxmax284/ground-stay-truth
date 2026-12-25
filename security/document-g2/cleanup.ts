@@ -49,7 +49,7 @@ export function classify(item: RetentionItem, policy: RetentionPolicy | null, no
   return now - Date.parse(date) > days * 86400000 ? "eligible" as const : "keep" as const;
 }
 
-type Audit = { id: string | null; stage: "planned" | "removed" | "failed"; code?: string };
+type Audit = { id: string | null; stage: "planned" | "removed" | "failed"; code?: string | undefined };
 export type CleanupAdapters = {
   audit: (event: Audit) => Promise<void>;
   recheck: (item: RetentionItem) => Promise<RetentionItem>;

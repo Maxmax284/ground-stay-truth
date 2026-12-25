@@ -12,8 +12,8 @@ const registered = new Set(
 function templatesUsedBy(path: string): string[] {
   const src = read(path);
   return [
-    ...[...src.matchAll(/sendEmail\(\s*"([a-z0-9_]+)"/g)].map((m) => m[1]),
-    ...[...src.matchAll(/templateName:\s*"([a-z0-9_]+)"/g)].map((m) => m[1]),
+    ...[...src.matchAll(/sendEmail\(\s*"([a-z0-9_]+)"/g)].map((m) => m[1]!),
+    ...[...src.matchAll(/templateName:\s*"([a-z0-9_]+)"/g)].map((m) => m[1]!),
   ];
 }
 

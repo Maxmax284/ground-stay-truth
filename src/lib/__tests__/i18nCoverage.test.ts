@@ -28,7 +28,7 @@ const flatTh = flatten(th as Dict);
 /** Stand-in for i18next's `t`, resolving against a flattened locale. */
 function makeT(dict: Record<string, string>) {
   return (key: string, options?: Record<string, unknown>) =>
-    dict[key] ?? (options?.defaultValue as string) ?? key;
+    dict[key] ?? (options?.["defaultValue"] as string) ?? key;
 }
 
 describe("i18n locale integrity", () => {
@@ -47,7 +47,7 @@ describe("i18n locale integrity", () => {
   it("keeps interpolation variables identical between English and Thai", () => {
     const vars = (s: string) => (s.match(/\{\{\s*\w+\s*\}\}/g) ?? []).map((v) => v.replace(/\s/g, "")).sort();
     const mismatched = Object.keys(flatEn).filter(
-      (k) => k in flatTh && vars(flatEn[k]).join() !== vars(flatTh[k]).join(),
+      (k) => k in flatTh && vars(flatEn[k]!).join() !== vars(flatTh[k]!).join(),
     );
     expect(mismatched).toEqual([]);
   });
@@ -108,7 +108,7 @@ describe("guest-ready languages", () => {
     it(`${code} translates every guest-visible key`, () => {
       const dict = dicts[code];
       expect(dict, `no dictionary loaded for ${code}`).toBeTruthy();
-      const missing = guestKeys.filter((k) => !dict[k] || !dict[k].trim());
+      const missing = guestKeys.filter((k) => !dict![k] || !dict![k].trim());
       expect(missing).toEqual([]);
     });
 
@@ -117,7 +117,7 @@ describe("guest-ready languages", () => {
       const vars = (s: string) =>
         (s.match(/\{\{\s*\w+\s*\}\}/g) ?? []).map((v) => v.replace(/\s/g, "")).sort();
       const broken = guestKeys.filter(
-        (k) => dict[k] && vars(dict[k]).join() !== vars(flatEn[k]).join(),
+        (k) => dict![k] && vars(dict![k]!).join() !== vars(flatEn[k]!).join(),
       );
       expect(broken).toEqual([]);
     });

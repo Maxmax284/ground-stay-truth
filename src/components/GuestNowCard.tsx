@@ -7,7 +7,7 @@ export type NowState = "deposit" | "flight" | "onsite" | "quiet" | "none";
 
 interface Props {
   state: NowState;
-  unitName?: string | null;
+  unitName?: string | null | undefined;
   checkIn?: string | null;
   checkOut?: string | null;
   nightsAway?: number | null;
@@ -19,7 +19,7 @@ interface Props {
 function maskEmail(email?: string | null) {
   if (!email || !email.includes("@")) return null;
   const [name, domain] = email.split("@");
-  return `${name.slice(0, 1)}${"*".repeat(Math.max(1, name.length - 1))}@${domain}`;
+  return `${name!.slice(0, 1)}${"*".repeat(Math.max(1, name!.length - 1))}@${domain}`;
 }
 
 /**

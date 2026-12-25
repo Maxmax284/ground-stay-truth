@@ -12,7 +12,7 @@ import { ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatCampShort, toCampInputValue, fromCampInputValue } from "@/lib/timezone";
 import { useSetAssistanceSetting, useAssistanceConfig } from "@/hooks/useUrgentAssistance";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toWaLink } from "@/lib/contactLinks";
 import { MyAlertEmail } from "./MyAlertEmail";
 
@@ -247,8 +247,8 @@ export function CoveragePanel({ mode = "status" }: { mode?: "status" | "settings
               <Button size="sm" variant="outline" onClick={async () => {
                 const { data, error } = await supabase.functions.invoke("practice-drill", { body: {} });
                 let err = (data as any)?.error ?? null; if (error) { try { err = (await (error as any).context?.json())?.error ?? "send_failed"; } catch { err = "send_failed"; } }
-                if (err === "not_approved_responder") return toast.error("Add yourself as an approved responder with “Can be notified” first.");
-                if (err) return toast.error("Drill didn't send. Try again or check Operations Monitor.");
+                if (err === "not_approved_responder") { toast.error("Add yourself as an approved responder with “Can be notified” first."); return; }
+                if (err) { toast.error("Drill didn't send. Try again or check Operations Monitor."); return; }
                 if ((data as any)?.email_sent > 0) toast.success("Drill sent — check your inbox.");
                 else toast.error("Drill ran but no email went out — check your saved alert email.");
               }}>Send practice drill</Button>

@@ -38,9 +38,9 @@ const LOCATION_LABELS: Record<string, string> = {
 const ROTATION_INTERVAL = 10000;
 
 interface Props {
-  locations?: string[];
+  locations?: string[] | undefined;
   onLearnMore?: (entry: IntelligenceEntry) => void;
-  journeyPhase?: "pre_arrival" | "transit" | "arrival" | "stay" | "departure";
+  journeyPhase?: "pre_arrival" | "transit" | "arrival" | "stay" | "departure" | undefined;
 }
 
 const PHASE_LOCATIONS: Record<string, string[]> = {
@@ -162,11 +162,11 @@ export function GuestHeadsUpStrip({ locations, onLearnMore, journeyPhase }: Prop
   }, [entries?.length]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartRef.current = e.touches[0].clientX;
+    touchStartRef.current = e.touches[0]!.clientX;
   };
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (touchStartRef.current === null) return;
-    const diff = e.changedTouches[0].clientX - touchStartRef.current;
+    const diff = e.changedTouches[0]!.clientX - touchStartRef.current;
     if (Math.abs(diff) > 50) {
       handlePause();
       if (diff < 0) goNext();
@@ -190,7 +190,7 @@ export function GuestHeadsUpStrip({ locations, onLearnMore, journeyPhase }: Prop
     const count = Math.min(3, visible.length);
     const cards: IntelligenceEntry[] = [];
     for (let i = 0; i < count; i++) {
-      cards.push(visible[(safeIndex + i) % visible.length]);
+      cards.push(visible[(safeIndex + i) % visible.length]!);
     }
     return cards;
   }, [visible, safeIndex]);

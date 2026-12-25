@@ -26,9 +26,9 @@ import { cn } from "@/lib/utils";
 interface Props {
   booking: PriceStoryBooking;
   /** Preloaded policy rows — avoids a refetch on list surfaces. */
-  policies?: PolicySetting[] | null;
+  policies?: PolicySetting[] | null | undefined;
   /** Batch flag from `useBookingDiscountFlags` so list rows cost one query. */
-  flag?: { count: number; net: number; hasDiscount: boolean; hasSurcharge: boolean };
+  flag?: { count: number; net: number; hasDiscount: boolean; hasSurcharge: boolean } | undefined;
   /** `pill` shows the amount, `dot` is icon-only for tight rows / calendar bars. */
   variant?: "pill" | "dot";
   className?: string;
@@ -129,7 +129,7 @@ function PriceStoryReceipt({
   isHuman,
 }: {
   story: ReturnType<typeof usePriceStory>["story"];
-  policies?: PolicySetting[] | null;
+  policies?: PolicySetting[] | null | undefined;
   loading: boolean;
   isHuman: boolean;
 }) {

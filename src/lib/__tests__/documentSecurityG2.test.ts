@@ -47,7 +47,7 @@ describe("G2 isolated authorization candidates (not a database RLS test)", () =>
     const adapters = links();
     expect(await openDocument(staff, doc.id, adapters)).toEqual({ status: 200, url: "synthetic-link" });
     expect(adapters.sign).toHaveBeenCalledWith(doc.path, 120);
-    expect(adapters.audit.mock.invocationCallOrder[0]).toBeLessThan(adapters.sign.mock.invocationCallOrder[0]);
+    expect(adapters.audit.mock.invocationCallOrder[0]!).toBeLessThan(adapters.sign.mock.invocationCallOrder[0]!);
   });
   it("audit failure issues no link", async () => {
     const adapters = links();
@@ -179,7 +179,7 @@ describe("G2 AI gate, manual review and existing dispatcher candidates", () => {
     const adapters = { queue: vi.fn(async () => {}), block: vi.fn(async () => {}), sign: vi.fn(async () => "synthetic-signature"), send: vi.fn(async () => {}) };
     expect(await dispatchSigned("synthetic-body", "synthetic-test-only", adapters)).toBe("sent");
     expect(adapters.send).toHaveBeenCalledWith("synthetic-signature");
-    expect(adapters.queue.mock.invocationCallOrder[0]).toBeLessThan(adapters.send.mock.invocationCallOrder[0]);
+    expect(adapters.queue.mock.invocationCallOrder[0]!).toBeLessThan(adapters.send.mock.invocationCallOrder[0]!);
   });
   it("does not send if the signing adapter returns an empty signature", async () => {
     const adapters = { queue: vi.fn(async () => {}), block: vi.fn(async () => {}), sign: vi.fn(async () => ""), send: vi.fn(async () => {}) };

@@ -91,7 +91,7 @@ export default function DRSValidation() {
       } catch {
         newResults[check.name] = "fail";
       }
-      setResults((prev) => ({ ...prev, [check.name]: newResults[check.name] }));
+      setResults((prev) => ({ ...prev, [check.name]: newResults[check.name]! }));
     }
 
     const passed = Object.values(newResults).filter((r) => r === "pass").length;

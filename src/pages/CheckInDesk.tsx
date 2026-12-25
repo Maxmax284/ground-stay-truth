@@ -302,7 +302,7 @@ function StatCard({
   label: string;
   value: number;
   icon: React.ReactNode;
-  tone?: "warn";
+  tone?: "warn" | undefined;
 }) {
   return (
     <Card className={tone === "warn" ? "border-warning/40" : undefined}>

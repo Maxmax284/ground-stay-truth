@@ -91,9 +91,9 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
 
     // Pick default assignment or first
     const defaultAssignment = assignments.find((a) => a.is_default) ?? assignments[0];
-    setActivePropertyId(defaultAssignment.property_id);
+    setActivePropertyId(defaultAssignment!.property_id);
     try {
-      localStorage.setItem(STORAGE_KEY, defaultAssignment.property_id);
+      localStorage.setItem(STORAGE_KEY, defaultAssignment!.property_id);
     } catch {}
   }, [assignments, activePropertyId]);
 

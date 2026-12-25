@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,7 +18,7 @@ import { formatCampShort, toCampInputValue, fromCampInputValue } from "@/lib/tim
 const NONE = "__none__";
 const DAY = 864e5;
 type Shift = { id: string; starts_at: string; ends_at: string; primary_user_id: string; backup_user_id: string | null; note: string | null };
-type Draft = { id?: string; start: string; end: string; pri: string; bak: string; note: string };
+type Draft = { id?: string | undefined; start: string; end: string; pri: string; bak: string; note: string };
 const blank: Draft = { start: "", end: "", pri: NONE, bak: NONE, note: "" };
 
 /** Duty roster: management-approved shifts, responders and coverage windows. Never auto-assigns. */

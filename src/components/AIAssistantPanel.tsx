@@ -37,7 +37,7 @@ import { ShortcutChips } from "@/components/ai/ShortcutChips";
 import { useAIFocus } from "@/lib/aiFocusStore";
 import { OpsUnlockDialog } from "@/components/admin/OpsUnlockDialog";
 import { useOpsUnlock, formatCountdown } from "@/hooks/useOpsUnlock";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Focus } from "lucide-react";
 import React from "react";
 
@@ -74,9 +74,9 @@ class AIErrorBoundary extends React.Component<
   { children: React.ReactNode; fallback: React.ReactNode },
   { hasError: boolean }
 > {
-  state = { hasError: false };
+  override state = { hasError: false };
   static getDerivedStateFromError() { return { hasError: true }; }
-  render() { return this.state.hasError ? this.props.fallback : this.props.children; }
+  override render() { return this.state.hasError ? this.props.fallback : this.props.children; }
 }
 
 // Snap corners: returns the nearest corner position for a given point
@@ -102,7 +102,7 @@ function snapToCorner(x: number, y: number): { x: number; y: number } {
     const dist = Math.sqrt((centerX - cx) ** 2 + (centerY - cy) ** 2);
     if (dist < minDist) { minDist = dist; nearest = c; }
   }
-  return nearest;
+  return nearest!;
 }
 
 function AIAssistantPanelInner() {
@@ -749,7 +749,7 @@ function AIAssistantPanelInner() {
           <div className="px-3 py-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <Focus className="h-3 w-3 text-primary shrink-0" />
             <span className="shrink-0 font-medium text-foreground">Focused on:</span>
-            <span className="truncate">{focus.label || `Booking ${focus.bookingId.slice(0, 8)}`}</span>
+            <span className="truncate">{focus.label || `Booking ${focus.bookingId!.slice(0, 8)}`}</span>
           </div>
         </div>
       )}

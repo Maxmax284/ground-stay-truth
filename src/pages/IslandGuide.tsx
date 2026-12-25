@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { TheRockReader } from "@/components/the-rock/TheRockReader";
 
 /** Public, booking-free English edition of THE ROCK. No guest data is loaded here. */

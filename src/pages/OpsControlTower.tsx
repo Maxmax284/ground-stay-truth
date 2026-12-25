@@ -13,7 +13,7 @@ import { SystemsMatrixPanel } from "@/components/ops/SystemsMatrixPanel";
 import { VerificationPanel } from "@/components/ops/VerificationPanel";
 import { AgentActivityPanel } from "@/components/ops/AgentActivityPanel";
 import { FrictionRadarPanel } from "@/components/ops/FrictionRadarPanel";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useFrontDeskData } from "@/hooks/useFrontDesk";
 import {

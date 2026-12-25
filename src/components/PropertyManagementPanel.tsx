@@ -150,8 +150,8 @@ function PropertyDetailsSection() {
   return (
     <div className="space-y-4">
       {(properties ?? []).map((p) => {
-        const modeConf = MODE_CONFIG[p.operational_mode] ?? MODE_CONFIG.high_turnover;
-        const ModeIcon = modeConf.icon;
+        const modeConf = MODE_CONFIG[p.operational_mode] ?? MODE_CONFIG["high_turnover"];
+        const ModeIcon = modeConf!.icon;
         return (
           <Card key={p.id}>
             <CardContent className="p-4 space-y-4">
@@ -166,7 +166,7 @@ function PropertyDetailsSection() {
                   </div>
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{p.timezone}</span>
-                    <span className="flex items-center gap-1"><ModeIcon className="h-3 w-3" />{modeConf.label}</span>
+                    <span className="flex items-center gap-1"><ModeIcon className="h-3 w-3" />{modeConf!.label}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -199,7 +199,7 @@ function PropertyDetailsSection() {
                       </SelectItem>
                     </SelectContent>
                   </Select>
-                  <p className="text-[10px] text-muted-foreground">{modeConf.description}</p>
+                  <p className="text-[10px] text-muted-foreground">{modeConf!.description}</p>
                 </div>
 
                 <div className="space-y-1.5">
@@ -364,8 +364,8 @@ function UserAssignmentsSection() {
             <div key={userId} className="border rounded-md p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{items[0].profile_name || items[0].profile_email || userId.slice(0, 8)}</p>
-                  {items[0].profile_email && <p className="text-xs text-muted-foreground truncate">{items[0].profile_email}</p>}
+                  <p className="text-sm font-medium truncate">{items[0]!.profile_name || items[0]!.profile_email || userId.slice(0, 8)}</p>
+                  {items[0]!.profile_email && <p className="text-xs text-muted-foreground truncate">{items[0]!.profile_email}</p>}
                 </div>
                 {items.length > 1 && (
                   <Badge variant="outline" className="text-[10px] shrink-0">
@@ -510,7 +510,7 @@ function DriverAssignmentsSection() {
             <div key={driverId} className="border rounded-md p-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Car className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium truncate">{items[0].driver_name}</span>
+                <span className="text-sm font-medium truncate">{items[0]!.driver_name}</span>
               </div>
               <div className="flex flex-wrap gap-1.5 shrink-0">
                 {items.map((a) => (

@@ -6,7 +6,7 @@ import { emitBulkGuestExport } from "@/lib/fenrir/events";
 export function downloadCSV(
   rows: Record<string, string | number | null | undefined>[],
   filename: string,
-  actorContext?: { userId: string; email?: string; role: any },
+  actorContext?: { userId: string; email?: string | undefined; role: any },
   includesPii = false
 ) {
   if (rows.length === 0) return;
@@ -15,7 +15,7 @@ export function downloadCSV(
   if (rows.length > 10 && actorContext) {
     emitBulkGuestExport(actorContext, rows.length, "csv", includesPii);
   }
-  const headers = Object.keys(rows[0]);
+  const headers = Object.keys(rows[0]!);
   const csvLines = [
     headers.join(","),
     ...rows.map((row) =>

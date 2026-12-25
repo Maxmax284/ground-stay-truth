@@ -49,7 +49,7 @@ export function canRecordOfflinePayment(roles: readonly string[] | null | undefi
 export function assertRecordableOfflinePayment(input: {
   amount: number;
   method: string;
-  source_channel?: string;
+  source_channel?: string | undefined;
   /** Verified outstanding balance, when known. Mirrors the SQL overpayment cap. */
   outstanding?: number | null;
 }): void {

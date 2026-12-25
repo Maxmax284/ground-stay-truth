@@ -25,9 +25,9 @@ interface GuestThreadDialogProps {
   bookingId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  headline?: string;
-  guestName?: string | null;
-  onOpenBooking?: () => void;
+  headline?: string | undefined;
+  guestName?: string | null | undefined;
+  onOpenBooking?: (() => void) | undefined;
 }
 
 /**
@@ -46,7 +46,7 @@ export function GuestThreadDialog({
 }: GuestThreadDialogProps) {
   const { t, i18n } = useTranslation();
   // Each reader gets the thread in their own chosen display language.
-  const readerLanguage = (i18n.language || "en").split("-")[0];
+  const readerLanguage = (i18n.language || "en").split("-")[0]!;
   const { role, user, isAdmin } = useAuth();
   const { data: messages, isLoading } = useBookingMessages(open ? bookingId : null);
   const createMessage = useCreateMessage();

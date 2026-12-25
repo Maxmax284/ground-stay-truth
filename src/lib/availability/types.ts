@@ -18,8 +18,8 @@ export type AvailabilityStatus =
 
 export interface AvailabilityResult {
   status: AvailabilityStatus;
-  unit_id?: string;
-  unit_name?: string;
+  unit_id?: string | undefined;
+  unit_name?: string | undefined;
   available_count: number;
   total_count: number;
   /** Which layer produced the final answer. */
@@ -61,7 +61,7 @@ export const GUEST_MESSAGES: Record<AvailabilityStatus, string> = {
 };
 
 export interface AvailabilityLogContext {
-  group_id?: string;
+  group_id?: string | undefined;
   check_in?: string;
   check_out?: string;
   status: AvailabilityStatus;

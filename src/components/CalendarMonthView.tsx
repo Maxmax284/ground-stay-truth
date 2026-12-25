@@ -16,7 +16,7 @@ interface Booking {
   check_out: string;
   state: string;
   guest_id?: string | null;
-  profiles?: { full_name: string | null; email?: string | null } | null;
+  profiles?: { full_name: string | null; email?: string | null | undefined } | null;
   manual_guest_name?: string | null;
   manual_guest_email?: string | null;
   manual_guest_phone?: string | null;
@@ -28,7 +28,7 @@ interface CalendarMonthViewProps {
   bookings: Booking[];
   maintenanceBlocks?: MaintenanceBlock[];
   readOnly?: boolean;
-  guestId?: string;
+  guestId?: string | undefined;
   onDayClick?: (date: Date) => void;
 }
 

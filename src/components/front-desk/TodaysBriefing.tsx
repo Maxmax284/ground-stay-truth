@@ -52,7 +52,7 @@ export function TodaysBriefing({ sections, todaysPickupCount, turnoverPendingCou
     }
   }, [policyDefault]);
 
-  const stats = useMemo(() => buildStats(t, sections, todaysPickupCount, turnoverPendingCount), [
+  const stats = useMemo(() => buildStats((key, options) => String(t(key, options ?? {})), sections, todaysPickupCount, turnoverPendingCount), [
     t,
     sections,
     todaysPickupCount,

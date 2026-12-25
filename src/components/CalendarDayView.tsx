@@ -113,7 +113,7 @@ export function CalendarDayView({
               if (maintenance && onMaintenanceClick) {
                 onMaintenanceClick(maintenance);
               } else if (unitBookings.length > 0 && onBookingClick) {
-                onBookingClick(unitBookings[0].id);
+                onBookingClick(unitBookings[0]!.id);
               } else if (!maintenance && onAvailableClick) {
                 onAvailableClick(unit.id, dateStr);
               }
@@ -146,8 +146,8 @@ export function CalendarDayView({
                       {t("calendar.maintenance")}
                     </Badge>
                   ) : unitBookings.length > 0 ? (
-                    <Badge className={STATE_VARIANTS[unitBookings[0].state as BookingState] ?? ""}>
-                      {t(`states.${unitBookings[0].state}`)}
+                    <Badge className={STATE_VARIANTS[unitBookings[0]!.state as BookingState] ?? ""}>
+                      {t(`states.${unitBookings[0]!.state}`)}
                     </Badge>
                   ) : (
                     <span className="text-xs text-muted-foreground">

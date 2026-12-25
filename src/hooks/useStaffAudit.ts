@@ -1,3 +1,4 @@
+import { rpcArg } from "@/lib/defined";
 /**
  * Staff security audit hook.
  * Wraps the `staff_audit_events` table and the `log_staff_audit_event` RPC.
@@ -55,8 +56,8 @@ interface LogArgs {
   eventType: StaffAuditEventType;
   severity?: StaffAuditSeverity;
   targetUserId?: string | null;
-  reason?: string;
-  metadata?: Record<string, unknown>;
+  reason?: string | undefined;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 export function useLogStaffAudit() {
@@ -70,8 +71,8 @@ export function useLogStaffAudit() {
         _event_type: eventType,
         _severity: severity,
         _actor_id: user.id,
-        _target_user_id: targetUserId,
-        _reason: reason ?? null,
+        _target_user_id: rpcArg(targetUserId),
+        _reason: rpcArg(reason ?? null),
         _metadata: metadata as any,
       });
       if (error) throw error;
@@ -85,9 +86,9 @@ export function useLogStaffAudit() {
 
 export interface StaffAuditFilters {
   eventTypes?: StaffAuditEventType[];
-  severities?: StaffAuditSeverity[];
+  severities?: StaffAuditSeverity[] | undefined;
   actorId?: string;
-  search?: string;
+  search?: string | undefined;
   since?: Date | null;
   until?: Date | null;
   limit?: number;

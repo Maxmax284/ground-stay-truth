@@ -1,6 +1,6 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { Menu, X, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { NotificationBell } from "@/components/NotificationBell";

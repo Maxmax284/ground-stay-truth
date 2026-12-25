@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDays, differenceInCalendarDays, format } from "date-fns";
@@ -168,12 +168,12 @@ export default function AdminBookingFlow() {
 
   const nextStep = () => {
     const next = STEPS[Math.min(stepIndex + 1, STEPS.length - 1)];
-    setStep(next);
+    setStep(next!);
   };
 
   const prevStep = () => {
     const prev = STEPS[Math.max(stepIndex - 1, 0)];
-    setStep(prev);
+    setStep(prev!);
   };
 
   const createFlow = async () => {

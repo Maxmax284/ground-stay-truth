@@ -34,9 +34,9 @@ export function IntegrationSettings() {
   const [showSecrets, setShowSecrets] = useState<Record<string, boolean>>({});
   const [pinging, setPinging] = useState(false);
   const [pingResult, setPingResult] = useState<null | {
-    ok: boolean; status?: number; duration_ms?: number; within_sla?: boolean;
+    ok: boolean; status?: number | undefined; duration_ms?: number; within_sla?: boolean;
     correlation_id?: string; network_error?: string | null; response_preview?: string;
-    missing?: string[]; message?: string; error?: string;
+    missing?: string[]; message?: string; error?: string | undefined;
   }>(null);
 
   const handleFenrirPing = async () => {

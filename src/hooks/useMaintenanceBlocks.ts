@@ -13,9 +13,9 @@ export interface MaintenanceBlock {
 }
 
 export function useMaintenanceBlocks(filters?: {
-  dateFrom?: string | null;
-  dateTo?: string | null;
-  unitId?: string | null;
+  dateFrom?: string | null | undefined;
+  dateTo?: string | null | undefined;
+  unitId?: string | null | undefined;
 }) {
   return useQuery({
     queryKey: ["maintenance_blocks", filters],
@@ -43,7 +43,7 @@ export function useCreateMaintenanceBlock() {
       unit_id: string;
       start_date: string;
       end_date: string;
-      reason?: string;
+      reason?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase

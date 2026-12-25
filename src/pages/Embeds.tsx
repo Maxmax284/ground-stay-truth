@@ -200,7 +200,7 @@ export default function Embeds() {
                   <Label className="text-xs">{t("embedBuilder.borderRadius")}: {borderRadius}px</Label>
                   <Slider
                     value={[borderRadius]}
-                    onValueChange={([v]) => setBorderRadius(v)}
+                    onValueChange={([v]) => setBorderRadius(v!)}
                     min={0}
                     max={24}
                     step={2}

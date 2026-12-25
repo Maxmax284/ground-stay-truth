@@ -94,10 +94,10 @@ export function usePaymentAnalytics(monthOffset = 0) {
   if (bookingsQuery.data && allPaymentsForBookings.data) {
     const payMap = new Map<string, { paid: number; refunded: number }>();
     allPaymentsForBookings.data.forEach((p) => {
-      const e = payMap.get(p.booking_id) ?? { paid: 0, refunded: 0 };
+      const e = payMap.get(p.booking_id!) ?? { paid: 0, refunded: 0 };
       if (isPaymentReceived(p.status)) e.paid += Number(p.amount);
       if (p.status === "refunded" || p.status === "partially_refunded") e.refunded += Number(p.refund_amount ?? 0);
-      payMap.set(p.booking_id, e);
+      payMap.set(p.booking_id!, e);
     });
 
     const unitMap = new Map<string, { name: string; outstanding: number }>();

@@ -30,7 +30,7 @@ function downsample(chunks: Float32Array[], inputRate: number): Float32Array {
     const start = Math.floor(i * ratio);
     const end = Math.min(merged.length, Math.floor((i + 1) * ratio));
     let sum = 0;
-    for (let j = start; j < end; j++) sum += merged[j];
+    for (let j = start; j < end; j++) sum += merged[j]!;
     out[i] = end > start ? sum / (end - start) : 0;
   }
   return out;
@@ -57,7 +57,7 @@ function encodeWav(samples: Float32Array, sampleRate: number): Blob {
   view.setUint32(40, samples.length * 2, true);
   let offset = 44;
   for (let i = 0; i < samples.length; i++) {
-    const s = Math.max(-1, Math.min(1, samples[i]));
+    const s = Math.max(-1, Math.min(1, samples[i]!));
     view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
     offset += 2;
   }
@@ -78,7 +78,7 @@ export type VoiceState = "idle" | "recording" | "transcribing";
 
 interface UseVoiceInputOptions {
   /** ISO-639-1 hint, e.g. "en" or "th". Detection still applies. */
-  language?: string;
+  language?: string | undefined;
   onTranscript: (text: string) => void;
   onError?: (message: string) => void;
 }

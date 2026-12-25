@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isToday, isBefore, startOfDay } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -626,7 +626,7 @@ function UnitCard({ unit, displayName, availableCount, closedCount = 0, groupId 
               Couldn't load availability. Tap Availability again, or send a request and we'll confirm dates.
             </p>
           ) : blockedByUnit[unit.id] ? (
-            <MiniCalendar blockedRanges={blockedByUnit[unit.id].blocked} roomRanges={blockedByUnit[unit.id].rooms} />
+            <MiniCalendar blockedRanges={blockedByUnit[unit.id]!.blocked} roomRanges={blockedByUnit[unit.id]!.rooms} />
           ) : (
             <Skeleton className="mt-2 h-40 w-full" />
           )

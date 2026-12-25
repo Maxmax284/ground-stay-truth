@@ -21,7 +21,7 @@ const run = (after: DraftSegment[], before = original, stored = STORED, complete
 describe("Modify Stay preserve pricing", () => {
   it("A: first-time checked-in guest gets no loyalty on the extension", () => {
     const d = run([...original, seg("r12", "2026-10-08", "2026-10-15")], original, STORED, 0);
-    expect(d.added[0].line?.summary?.loyaltyDiscount ?? null).toBeNull();
+    expect(d.added[0]!.line?.summary?.loyaltyDiscount ?? null).toBeNull();
   });
 
   it("A2: even a stale completed-stay count can't leak loyalty while it's disabled", () => {
@@ -48,8 +48,8 @@ describe("Modify Stay preserve pricing", () => {
     expect(after.reduce((s, x) => s + nightsBetween(x.starts_on, x.ends_on), 0)).toBe(15);
     const d = run(after);
     expect(d.added).toHaveLength(1);
-    expect(d.added[0].startsOn).toBe("2026-10-08");
-    expect(d.added[0].nights).toBe(7);
+    expect(d.added[0]!.startsOn).toBe("2026-10-08");
+    expect(d.added[0]!.nights).toBe(7);
     expect(d.removed).toHaveLength(0);
     expect(d.movedTo).toHaveLength(0);
   });
@@ -57,13 +57,13 @@ describe("Modify Stay preserve pricing", () => {
   it("D: 3-night extension = ฿3,900 flat", () => {
     const d = run([...original, seg("r12", "2026-10-08", "2026-10-11")]);
     expect(d.delta).toBe(3900);
-    expect(d.added[0].line?.summary?.longStayDiscount ?? null).toBeNull();
+    expect(d.added[0]!.line?.summary?.longStayDiscount ?? null).toBeNull();
   });
 
   it("E: 7-night leg = ฿9,100 − ฿899.99", () => {
     const q = quoteSegments([seg("r12", "2026-10-08", "2026-10-15")], units, [], policies, 1, 0);
-    expect(q.lines[0].summary?.subtotal).toBe(9100);
-    expect(q.lines[0].summary?.longStayDiscount?.amount).toBe(899.99);
+    expect(q.lines[0]!.summary?.subtotal).toBe(9100);
+    expect(q.lines[0]!.summary?.longStayDiscount?.amount).toBe(899.99);
     expect(q.total).toBe(8200.01);
   });
 
@@ -92,7 +92,7 @@ describe("Modify Stay preserve pricing", () => {
     const v = { ...mk("v2"), base_price: 2000 };
     const before = [seg("v2", "2026-09-18", "2026-10-23")];
     const d = computeChangeDelta(before, [seg("v2", "2026-09-18", "2026-10-24")], 52955, [v], [], policies, 1, 0);
-    expect(d.added[0].line?.summary?.longStayDiscount?.percentage).toBe(24.35);
+    expect(d.added[0]!.line?.summary?.longStayDiscount?.percentage).toBe(24.35);
     expect(d.delta).toBe(1513);
     expect(d.mergedTotal).toBe(54468);
   });

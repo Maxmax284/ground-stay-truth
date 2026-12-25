@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * opened portal · paid · flight added · ID uploaded · messaged.
  * Purely informational — no actions, no alerts.
  */
-export function BookingReadinessRow({ readiness }: { readiness?: BookingReadiness }) {
+export function BookingReadinessRow({ readiness }: { readiness?: BookingReadiness | undefined }) {
   const { t } = useTranslation();
   if (!readiness) return null;
 

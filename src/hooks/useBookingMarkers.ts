@@ -33,7 +33,7 @@ export function useSetPayOnArrival() {
     }: {
       bookingId: string;
       value: boolean;
-      reason?: string;
+      reason?: string | undefined;
     }) => {
       const { data: before } = await supabase
         .from("bookings")
@@ -88,7 +88,7 @@ export function useSetOfflineAcknowledgement() {
       bookingId: string;
       item: OfflineAckItem;
       value: boolean;
-      reason?: string;
+      reason?: string | undefined;
     }) => {
       const { data: row, error: readErr } = await supabase
         .from("bookings")

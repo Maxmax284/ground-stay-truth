@@ -30,7 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ShieldCheck, RefreshCw, ArrowRight, UserCog, CalendarClock } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { formatInPropertyTimezone } from "@/lib/timezone";

@@ -15,7 +15,7 @@ export interface VerificationNotes {
   quality_issues?: string[];
   confidence?: "low" | "medium" | "high";
   summary?: string;
-  error?: string;
+  error?: string | undefined;
 }
 
 /**
@@ -92,7 +92,7 @@ export function useGuestDocuments(bookingId: string | null) {
 export function useUploadGuestDocument() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ bookingId, file, documentType = "passport" }: { bookingId: string; file: File; documentType?: DocumentType }) => {
+    mutationFn: async ({ bookingId, file, documentType = "passport" }: { bookingId: string; file: File; documentType?: DocumentType | undefined }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const ext = file.name.split(".").pop();
       const filePath = `${bookingId}/${crypto.randomUUID()}.${ext}`;
@@ -168,7 +168,7 @@ async function logDocumentAccess(opts: {
   documentId: string;
   bookingId: string;
   action: "view" | "download" | "review" | "tm30";
-  detail?: string;
+  detail?: string | undefined;
 }) {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -233,8 +233,8 @@ export function useReviewGuestDocument() {
     }: {
       doc: GuestDocument;
       status: DocumentReviewStatus;
-      reason?: string | null;
-      note?: string | null;
+      reason?: string | null | undefined;
+      note?: string | null | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { error } = await supabase

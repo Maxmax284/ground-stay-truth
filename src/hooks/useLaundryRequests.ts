@@ -73,8 +73,8 @@ async function logSupportAction(params: {
   request_id: string;
   action: string;
   from_status?: string;
-  to_status?: string;
-  note?: string;
+  to_status?: string | undefined;
+  note?: string | undefined;
   change_type?: string;
 }) {
   const { data: { user } } = await supabase.auth.getUser();
@@ -97,8 +97,8 @@ export function useCreateLaundryRequest() {
     mutationFn: async (req: {
       booking_id: string;
       unit_id: string;
-      bag_count?: number;
-      note?: string;
+      bag_count?: number | undefined;
+      note?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase
@@ -204,7 +204,7 @@ export function useAdvanceLaundryStatus() {
 export function getNextLaundryStatus(current: string): string | null {
   const idx = LAUNDRY_STATUS_ORDER.indexOf(current);
   if (idx < 0 || idx >= LAUNDRY_STATUS_ORDER.length - 1) return null;
-  return LAUNDRY_STATUS_ORDER[idx + 1];
+  return LAUNDRY_STATUS_ORDER[idx + 1] ?? null;
 }
 
 export function useOverrideLaundryStatus() {

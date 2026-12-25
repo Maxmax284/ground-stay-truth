@@ -15,7 +15,7 @@ import { GuestInAppBrowserBanner } from "@/components/GuestInAppBrowserBanner";
 import { GuestEmailFallbackNotice } from "@/components/GuestEmailFallbackNotice";
 
 
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import GuestLayout from "@/components/GuestLayout";
 import ProfileEditor from "@/components/ProfileEditor";
 import { CalendarMonthView } from "@/components/CalendarMonthView";
@@ -390,18 +390,18 @@ const GuestPortal = () => {
     }
     return Array.from(map.values())
       .map((g) => {
-        const rep = g.units.reduce((best, u) => (u.base_price > best.base_price ? u : best), g.units[0]);
+        const rep = g.units.reduce((best, u) => (u.base_price > best!.base_price ? u : best), g.units[0]);
         return {
           groupId: g.groupId,
           name: g.name,
-          description: g.description ?? rep.description,
-          capacity: rep.capacity,
-          base_price: rep.base_price,
-          weekend_price: rep.weekend_price,
-          cleaning_fee: rep.cleaning_fee,
-          min_nights: rep.min_nights,
-          amenities: rep.amenities,
-          photos: rep.photos,
+          description: g.description ?? rep!.description,
+          capacity: rep!.capacity,
+          base_price: rep!.base_price,
+          weekend_price: rep!.weekend_price,
+          cleaning_fee: rep!.cleaning_fee,
+          min_nights: rep!.min_nights,
+          amenities: rep!.amenities,
+          photos: rep!.photos,
           unitCount: g.units.length,
         };
       })
@@ -427,12 +427,12 @@ const GuestPortal = () => {
     const locs = new Set<string>();
     for (const b of relevantBookings) {
       const details = b.arrival_details as Record<string, any> | null;
-      if (details?.confirmed_airport === "BKK" || details?.arrival_type === "flight") locs.add("bkk");
-      if (details?.confirmed_airport === "USM" || details?.arrival_location_type === "airport") locs.add("samui");
-      if (details?.arrival_type === "ferry") { locs.add("nathon"); locs.add("lipa_noi"); }
-      if (details?.arrival_type === "bus") locs.add("bus");
+      if (details?.["confirmed_airport"] === "BKK" || details?.["arrival_type"] === "flight") locs.add("bkk");
+      if (details?.["confirmed_airport"] === "USM" || details?.["arrival_location_type"] === "airport") locs.add("samui");
+      if (details?.["arrival_type"] === "ferry") { locs.add("nathon"); locs.add("lipa_noi"); }
+      if (details?.["arrival_type"] === "bus") locs.add("bus");
       if (activeBookings.length > 0) locs.add("island");
-      if (details?.confirmed_airport === "BKK" && (details?.arrival_location_type !== "airport" || details?.arrival_type === "flight")) locs.add("transit");
+      if (details?.["confirmed_airport"] === "BKK" && (details?.["arrival_location_type"] !== "airport" || details?.["arrival_type"] === "flight")) locs.add("transit");
     }
     return locs.size > 0 ? [...locs] : undefined;
   }, [activeBookings, confirmedBookings, upcomingBookings]);
@@ -456,7 +456,7 @@ const GuestPortal = () => {
       const details = soonest.arrival_details as Record<string, any> | null;
       const hoursToCheckin = (new Date(soonest.check_in).getTime() - Date.now()) / (1000 * 60 * 60);
       if (hoursToCheckin <= 12) {
-        if (details?.guest_landed_at && details?.confirmed_airport === "BKK") return "transit";
+        if (details?.["guest_landed_at"] && details?.["confirmed_airport"] === "BKK") return "transit";
         return "arrival";
       }
       return "pre_arrival";
@@ -523,10 +523,10 @@ const GuestPortal = () => {
       return { code: "USM", label: t("airportGuidance.legArrival", "Arriving") };
     }
     if (journeyStage === "bangkok" || journeyStage === "transit") {
-      const code = details?.confirmed_airport ?? details?.transit_airport ?? "BKK";
+      const code = details?.["confirmed_airport"] ?? details?.["transit_airport"] ?? "BKK";
       return { code, label: t("airportGuidance.legConnection", "Your connection") };
     }
-    const code = details?.confirmed_airport ?? details?.arrival_airport ?? null;
+    const code = details?.["confirmed_airport"] ?? details?.["arrival_airport"] ?? null;
     return code ? { code, label: t("airportGuidance.legArrival", "Arriving") } : null;
   }, [nowBooking, nowState, journeyStage, t]);
 
@@ -1043,7 +1043,7 @@ const GuestPortal = () => {
 
 /* ── Helper Components ── */
 
-function DepositBanner({ policies, depositAmount, bookingId }: { policies?: any[]; depositAmount: number | null; bookingId: string }) {
+function DepositBanner({ policies, depositAmount, bookingId }: { policies?: any[] | undefined; depositAmount: number | null; bookingId: string }) {
   return (
     <GuestDepositSection
       policies={policies}
@@ -1119,7 +1119,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 
 /** `hidePickup` is set when the welcome flow already shows this booking's pickup card, so it never appears twice. */
-function GuestBookingCard({ booking, messages, userId, policies, guestReviews, guestName, hidePickup = false }: { booking: any; messages: any[]; userId?: string; policies?: any[]; guestReviews?: any[]; guestName?: string | null; hidePickup?: boolean }) {
+function GuestBookingCard({ booking, messages, userId, policies, guestReviews, guestName, hidePickup = false }: { booking: any; messages: any[]; userId?: string | undefined; policies?: any[] | undefined; guestReviews?: any[] | undefined; guestName?: string | null | undefined; hidePickup?: boolean }) {
   const { t } = useTranslation();
   const { profile: cardProfile } = useProfile();
   const [showMessages, setShowMessages] = useState(false);
@@ -1446,7 +1446,7 @@ function GuestThreadView({ bookingId, booking, messages, userId, onBack }: {
   bookingId: string;
   booking: any;
   messages: any[];
-  userId?: string;
+  userId?: string | undefined;
   onBack: () => void;
 }) {
   const { t } = useTranslation();

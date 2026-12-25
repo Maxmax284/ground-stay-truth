@@ -170,8 +170,8 @@ function WelcomeContent({
   isTranslating,
 }: {
   template: WelcomeTemplate;
-  translatedMessage?: string;
-  translatedSections?: { title: string; content: string }[];
+  translatedMessage?: string | undefined;
+  translatedSections?: { title: string; content: string }[] | undefined;
   isTranslating?: boolean;
 }) {
   const photosForSection = (idx: number) =>

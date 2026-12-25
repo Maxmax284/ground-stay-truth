@@ -5,7 +5,7 @@
  */
 import DashboardLayout from "@/components/DashboardLayout";
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { SecurityCenterOverview } from "@/components/security/SecurityCenterOverview";
 import { MfaPolicyForm } from "@/components/security/MfaPolicyForm";
 import { SecurityDashboard } from "@/components/security/SecurityDashboard";

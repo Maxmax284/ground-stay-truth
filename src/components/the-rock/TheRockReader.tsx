@@ -62,19 +62,19 @@ function parse(guide: string) {
       const hm = head.match(/^(?:FIELD REPORT\s+)?([^/]+?)\s*\/\/\s*(.+)$/);
       return {
         id: `r-${m[1]}-${j}`,
-        code: hm ? hm[1].trim() : "",
-        title: hm ? hm[2].trim() : head,
+        code: hm ? hm[1]!.trim() : "",
+        title: hm ? hm[2]!.trim() : head,
         body: c.slice(nl + 1).trim(),
       };
     });
-    depts.push({ num: m[1], title: m[2].trim(), subtitle: sub?.[1].trim() ?? "", intro: chunks[0].trim(), reports });
+    depts.push({ num: m[1]!, title: m[2]!.trim(), subtitle: sub?.[1]!.trim() ?? "", intro: chunks[0]!.trim(), reports });
   });
   return { prologue: prologue.replace(/^THE ROCK\.[\s\S]*?\n(?=# )/, ""), epilogue, depts };
 }
 
 const ruleOf = (b: string) => (b.match(/\*\*THE ACTUAL RULE:\*\*\s*(.+)/)?.[1] ?? "").trim();
 const textOf = (n: React.ReactNode): string =>
-  typeof n === "string" ? n : Array.isArray(n) ? n.map(textOf).join("") : n && typeof n === "object" && "props" in n ? textOf((n as React.ReactElement).props.children) : "";
+  typeof n === "string" ? n : Array.isArray(n) ? n.map(textOf).join("") : n && typeof n === "object" && "props" in n ? textOf((n as React.ReactElement<{ children?: React.ReactNode }>).props.children) : "";
 
 /** Styles the manuscript's own labels as callouts — the words themselves are never changed. */
 const mdComponents = {
@@ -198,27 +198,27 @@ export function TheRockReader() {
             </Collapsible>
           )}
 
-          <section key={dept.num} className="rock-fade space-y-5">
+          <section key={dept!.num} className="rock-fade space-y-5">
             <figure className="relative overflow-hidden rounded-lg border border-border">
-              <img src={HEROES[dept.num]} alt="" width={1280} height={640} className="aspect-[2/1] w-full object-cover sm:aspect-[3/1]" />
+              <img src={HEROES[dept!.num]} alt="" width={1280} height={640} className="aspect-[2/1] w-full object-cover sm:aspect-[3/1]" />
               <figcaption className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-foreground/85 via-foreground/30 to-transparent p-4">
-                <span className="font-stat text-xs tracking-widest text-background/80">DEPARTMENT {dept.num}</span>
-                <span className="text-xl font-bold tracking-wide text-background sm:text-2xl">{dept.title}</span>
-                {dept.subtitle && <span className="text-xs text-background/80">{dept.subtitle}</span>}
+                <span className="font-stat text-xs tracking-widest text-background/80">DEPARTMENT {dept!.num}</span>
+                <span className="text-xl font-bold tracking-wide text-background sm:text-2xl">{dept!.title}</span>
+                {dept!.subtitle && <span className="text-xs text-background/80">{dept!.subtitle}</span>}
               </figcaption>
             </figure>
 
-            {dept.intro && <div className="text-sm text-muted-foreground"><Md>{dept.intro}</Md></div>}
+            {dept!.intro && <div className="text-sm text-muted-foreground"><Md>{dept!.intro}</Md></div>}
 
-            <p className="font-stat text-[11px] tracking-widest text-muted-foreground">{dept.reports.length} FIELD REPORTS · TAP A CARD</p>
+            <p className="font-stat text-[11px] tracking-widest text-muted-foreground">{dept!.reports.length} FIELD REPORTS · TAP A CARD</p>
 
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {dept.reports.map((r, i) => {
+              {dept!.reports.map((r, i) => {
                 const rule = ruleOf(r.body);
                 const tagged = /THAT GUY/i.test(r.body);
                 const critical = r.code === "004-03" || r.code === "004-08";
                 return (
-                  <li key={r.id} id={r.id} className={`rock-card scroll-mt-28 ${i === 0 && dept.reports.length > 2 ? "sm:col-span-2" : ""}`} style={{ animationDelay: `${i * 40}ms` }}>
+                  <li key={r.id} id={r.id} className={`rock-card scroll-mt-28 ${i === 0 && dept!.reports.length > 2 ? "sm:col-span-2" : ""}`} style={{ animationDelay: `${i * 40}ms` }}>
                     <button
                       type="button"
                       data-preview-allow
@@ -226,7 +226,7 @@ export function TheRockReader() {
                       className={`group flex h-full w-full flex-col gap-2 rounded-lg border bg-card p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transform-none ${critical ? "border-destructive/40" : "border-border"}`}
                     >
                       <span className="flex items-center gap-2">
-                        <span className="rounded-sm border border-primary/40 px-1.5 py-0.5 font-stat text-[10px] tracking-widest text-primary">{r.code || dept.num}</span>
+                        <span className="rounded-sm border border-primary/40 px-1.5 py-0.5 font-stat text-[10px] tracking-widest text-primary">{r.code || dept!.num}</span>
                         {critical && <span className="rounded-sm bg-destructive/10 px-1.5 py-0.5 font-stat text-[10px] tracking-widest text-destructive">SAFETY</span>}
                         {tagged && <span className="rounded-sm bg-muted px-1.5 py-0.5 font-stat text-[10px] tracking-widest text-muted-foreground">DON'T BE THAT GUY</span>}
                       </span>
@@ -241,7 +241,7 @@ export function TheRockReader() {
 
             <div className="flex justify-between gap-2 pt-2">
               {(() => {
-                const i = depts.findIndex((d) => d.num === dept.num);
+                const i = depts.findIndex((d) => d.num === dept!.num);
                 const prev = depts[i - 1];
                 const next = depts[i + 1];
                 return (
@@ -286,8 +286,8 @@ export function TheRockReader() {
                   {cur.r.code === "004-03" && <div className="mt-4"><JellyfishFirstAid /></div>}
                   {cur.r.code === "004-08" && <div className="mt-4 space-y-4"><EmergencyContacts /><MedicalFacilities /></div>}
                   <div className="mt-8 flex justify-between gap-2 border-t border-border pt-4">
-                    {si > 0 ? <NavBtn onClick={() => setReader(sibs[si - 1].id)}>← {sibs[si - 1].code}</NavBtn> : <span />}
-                    {si < sibs.length - 1 ? <NavBtn onClick={() => setReader(sibs[si + 1].id)}>{sibs[si + 1].code} →</NavBtn> : <NavBtn onClick={() => setReader(null)}>Back to {SHORT[cur.d.num]}</NavBtn>}
+                    {si > 0 ? <NavBtn onClick={() => setReader(sibs[si - 1]!.id)}>← {sibs[si - 1]!.code}</NavBtn> : <span />}
+                    {si < sibs.length - 1 ? <NavBtn onClick={() => setReader(sibs[si + 1]!.id)}>{sibs[si + 1]!.code} →</NavBtn> : <NavBtn onClick={() => setReader(null)}>Back to {SHORT[cur.d.num]}</NavBtn>}
                   </div>
                 </article>
               )}

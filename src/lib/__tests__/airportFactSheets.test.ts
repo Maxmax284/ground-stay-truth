@@ -14,17 +14,17 @@ import {
 
 describe("Fact sheets exist and have content", () => {
   it("has BKK and Samui airport facts", () => {
-    expect(AIRPORT_FACTS.bkk).toBeDefined();
-    expect(AIRPORT_FACTS.bkk.code).toBe("BKK");
-    expect(AIRPORT_FACTS.samui).toBeDefined();
-    expect(AIRPORT_FACTS.samui.code).toBe("USM");
+    expect(AIRPORT_FACTS["bkk"]).toBeDefined();
+    expect(AIRPORT_FACTS["bkk"]!.code).toBe("BKK");
+    expect(AIRPORT_FACTS["samui"]).toBeDefined();
+    expect(AIRPORT_FACTS["samui"]!.code).toBe("USM");
   });
 
   it("has Nathon and Lipa Noi pier facts", () => {
-    expect(PIER_FACTS.nathon).toBeDefined();
-    expect(PIER_FACTS.nathon.name).toBe("Nathon");
-    expect(PIER_FACTS.lipa_noi).toBeDefined();
-    expect(PIER_FACTS.lipa_noi.name).toBe("Lipa Noi");
+    expect(PIER_FACTS["nathon"]).toBeDefined();
+    expect(PIER_FACTS["nathon"]!.name).toBe("Nathon");
+    expect(PIER_FACTS["lipa_noi"]).toBeDefined();
+    expect(PIER_FACTS["lipa_noi"]!.name).toBe("Lipa Noi");
   });
 
   it("has bus facts", () => {
@@ -34,25 +34,25 @@ describe("Fact sheets exist and have content", () => {
   });
 
   it("pier facts have transport options to camp", () => {
-    expect(PIER_FACTS.nathon.transport.toCamp.length).toBeGreaterThan(0);
-    expect(PIER_FACTS.lipa_noi.transport.toCamp.length).toBeGreaterThan(0);
+    expect(PIER_FACTS["nathon"]!.transport.toCamp.length).toBeGreaterThan(0);
+    expect(PIER_FACTS["lipa_noi"]!.transport.toCamp.length).toBeGreaterThan(0);
   });
 
   it("pier facts have ferry timing info", () => {
-    expect(PIER_FACTS.nathon.timing.firstFerry).toBeTruthy();
-    expect(PIER_FACTS.nathon.timing.lastFerry).toBeTruthy();
+    expect(PIER_FACTS["nathon"]!.timing.firstFerry).toBeTruthy();
+    expect(PIER_FACTS["nathon"]!.timing.lastFerry).toBeTruthy();
   });
 });
 
 describe("getFactsForLocation", () => {
   it("returns airport facts for bkk/samui", () => {
-    expect(getFactsForLocation("bkk")).toBe(AIRPORT_FACTS.bkk);
-    expect(getFactsForLocation("samui")).toBe(AIRPORT_FACTS.samui);
+    expect(getFactsForLocation("bkk")).toBe(AIRPORT_FACTS["bkk"]);
+    expect(getFactsForLocation("samui")).toBe(AIRPORT_FACTS["samui"]);
   });
 
   it("returns pier facts for nathon/lipa_noi", () => {
-    expect(getFactsForLocation("nathon")).toBe(PIER_FACTS.nathon);
-    expect(getFactsForLocation("lipa_noi")).toBe(PIER_FACTS.lipa_noi);
+    expect(getFactsForLocation("nathon")).toBe(PIER_FACTS["nathon"]);
+    expect(getFactsForLocation("lipa_noi")).toBe(PIER_FACTS["lipa_noi"]);
   });
 
   it("returns bus facts for bus", () => {
@@ -66,18 +66,18 @@ describe("getFactsForLocation", () => {
 
 describe("getFactValue", () => {
   it("resolves dot-path for airport facts", () => {
-    const val = getFactValue(AIRPORT_FACTS.bkk, "immigration.estimatedTime");
+    const val = getFactValue(AIRPORT_FACTS["bkk"]!, "immigration.estimatedTime");
     expect(val).toBeTruthy();
     expect(typeof val).toBe("string");
   });
 
   it("resolves dot-path for pier facts", () => {
-    const val = getFactValue(PIER_FACTS.nathon, "arrival.estimatedDisembarkTime");
+    const val = getFactValue(PIER_FACTS["nathon"]!, "arrival.estimatedDisembarkTime");
     expect(val).toBeTruthy();
   });
 
   it("returns undefined for invalid path", () => {
-    expect(getFactValue(AIRPORT_FACTS.bkk, "nonexistent.path")).toBeUndefined();
+    expect(getFactValue(AIRPORT_FACTS["bkk"]!, "nonexistent.path")).toBeUndefined();
   });
 });
 

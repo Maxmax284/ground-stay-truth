@@ -145,7 +145,7 @@ export function getLoyaltyDiscount(
  */
 export function getRulesForUnit(
   pricingRules: PricingRule[],
-  unit: Pick<Unit, "id"> & { group_id?: string | null }
+  unit: Pick<Unit, "id"> & { group_id?: string | null | undefined }
 ): PricingRule[] {
   const byDate = (a: PricingRule, b: PricingRule) => a.start_date.localeCompare(b.start_date);
   const unitLevel = pricingRules.filter((r) => r.unit_id === unit.id).sort(byDate);

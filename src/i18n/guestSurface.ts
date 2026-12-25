@@ -39,7 +39,7 @@ export const GUEST_SURFACE_PREFIXES = [
 
 export function isGuestSurfaceKey(key: string): boolean {
   const top = key.split(".")[0];
-  return (GUEST_SURFACE_PREFIXES as readonly string[]).includes(top);
+  return (GUEST_SURFACE_PREFIXES as readonly string[]).includes(top!);
 }
 
 /**

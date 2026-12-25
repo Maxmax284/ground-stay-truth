@@ -3,7 +3,7 @@
  * and an on-demand discount breakdown. Changes nothing.
  */
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { ChevronDown, Search, Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -102,7 +102,7 @@ export function BookingHistoryList({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function HistoryRow({ b, policies, flag, compact }: { b: any; policies: any; flag?: { net: number; count: number }; compact: boolean }) {
+function HistoryRow({ b, policies, flag, compact }: { b: any; policies: any; flag?: { net: number; count: number } | undefined; compact: boolean }) {
   const [open, setOpen] = useState(false);
   const { story } = usePriceStory(b, open);
   const fmt = (n: number) => formatPrice(Math.abs(n), policies);

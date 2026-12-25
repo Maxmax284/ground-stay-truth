@@ -332,12 +332,12 @@ export function StaffDocumentReview({ documents }: { documents: GuestDocument[] 
     <div className="space-y-3">
       {/* Auto-caught wrong upload. The AI already told the guest to replace it;
           this just saves staff from opening the file to find out. */}
-      {latest.verification_notes?.wrong_document && (
+      {latest!.verification_notes?.wrong_document && (
         <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 flex items-start gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>
             <strong>Auto-checked: wrong document.</strong>{" "}
-            {latest.verification_notes.summary ??
+            {latest!.verification_notes.summary ??
               "This doesn't look like a passport or photo ID."}{" "}
             The guest has already been asked to upload the passport photo page.
             You can still accept it manually if it's fine.
@@ -350,27 +350,27 @@ export function StaffDocumentReview({ documents }: { documents: GuestDocument[] 
           <div className="min-w-0">
             <p className="text-sm font-medium flex items-center gap-2 truncate">
               <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <span className="truncate">{latest.file_name}</span>
+              <span className="truncate">{latest!.file_name}</span>
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Latest uploaded {format(new Date(latest.created_at), "MMM d, yyyy 'at' p")}
+              Latest uploaded {format(new Date(latest!.created_at), "MMM d, yyyy 'at' p")}
             </p>
-            {latest.review_status === "needs_replacement" && latest.review_reason && (
+            {latest!.review_status === "needs_replacement" && latest!.review_reason && (
               <p className="text-xs text-destructive mt-0.5">
-                Reason: {latest.review_reason}
-                {latest.review_note ? ` — ${latest.review_note}` : ""}
+                Reason: {latest!.review_reason}
+                {latest!.review_note ? ` — ${latest!.review_note}` : ""}
               </p>
             )}
-            {latest.reviewed_at && latest.review_status !== "uploaded" && (
+            {latest!.reviewed_at && latest!.review_status !== "uploaded" && (
               <p className="text-xs text-muted-foreground mt-0.5">
-                Last action {format(new Date(latest.reviewed_at), "MMM d, yyyy 'at' p")}
+                Last action {format(new Date(latest!.reviewed_at), "MMM d, yyyy 'at' p")}
               </p>
             )}
           </div>
-          <StatusBadge status={latest.review_status ?? "uploaded"} />
+          <StatusBadge status={latest!.review_status ?? "uploaded"} />
         </div>
 
-        <DocumentActions doc={latest} />
+        <DocumentActions doc={latest!} />
       </div>
 
       <div className="flex items-start gap-1.5 text-xs text-muted-foreground border border-dashed rounded-md p-2">

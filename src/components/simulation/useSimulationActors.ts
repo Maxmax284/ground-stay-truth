@@ -143,7 +143,7 @@ function selectPriorityActor(events: ActorEvent[]): { selected: ActorEvent; supp
   if (events.length === 0) return null;
   const sorted = [...events].sort((a, b) => (ACTOR_PRIORITY[b.actor] || 0) - (ACTOR_PRIORITY[a.actor] || 0));
   return {
-    selected: sorted[0],
+    selected: sorted[0]!,
     suppressed: sorted.slice(1),
   };
 }
@@ -317,43 +317,43 @@ export function useSimulationActors(enabled: boolean) {
       switch (action) {
         case "duplicate_laundry":
           addLaundryRequest({
-            booking_id: randomBooking.id,
-            unit_id: randomBooking.unit_id,
+            booking_id: randomBooking!.id,
+            unit_id: randomBooking!.unit_id,
             bag_count: Math.ceil(Math.random() * 3),
             note: "Urgent — duplicate request from confused guest",
             status: "pending",
           });
-          addActorLog({ actor: "guest", action: `Chaos: ${randomBooking.guest_name} submitted duplicate laundry request`, type: "chaos" });
+          addActorLog({ actor: "guest", action: `Chaos: ${randomBooking!.guest_name} submitted duplicate laundry request`, type: "chaos" });
           break;
 
         case "urgent_maintenance":
           addMaintenanceRequest({
-            booking_id: randomBooking.id,
-            unit_id: randomBooking.unit_id,
-            description: ["AC not cooling", "Water leak under sink", "Power outlet sparking", "Window won't lock"][Math.floor(Math.random() * 4)],
+            booking_id: randomBooking!.id,
+            unit_id: randomBooking!.unit_id,
+            description: ["AC not cooling", "Water leak under sink", "Power outlet sparking", "Window won't lock"][Math.floor(Math.random() * 4)]!,
             category: "plumbing",
             priority: "urgent",
             status: "open",
           });
-          addActorLog({ actor: "maintenance", action: `Chaos: Urgent maintenance for ${randomBooking.guest_name}'s unit`, type: "chaos" });
+          addActorLog({ actor: "maintenance", action: `Chaos: Urgent maintenance for ${randomBooking!.guest_name}'s unit`, type: "chaos" });
           break;
 
         case "confused_message": {
           const wrongBooking = activeBookings[Math.floor(Math.random() * activeBookings.length)];
           sendMessage({
-            booking_id: wrongBooking.id,
+            booking_id: wrongBooking!.id,
             sender_id: "ai-actor-guest",
             content: "Wait, I think I'm in the wrong room? The key doesn't work. Can someone help?",
             is_internal: false,
           });
-          addActorLog({ actor: "guest", action: `Chaos: ${wrongBooking.guest_name} sent confused message`, type: "chaos" });
+          addActorLog({ actor: "guest", action: `Chaos: ${wrongBooking!.guest_name} sent confused message`, type: "chaos" });
           break;
         }
 
         case "payment_reversal":
-          if (randomBooking.state === "confirmed") {
-            transitionBooking(randomBooking.id, "pending_deposit");
-            addActorLog({ actor: "supervisor", action: `Chaos: Payment reversed for ${randomBooking.guest_name}`, type: "chaos" });
+          if (randomBooking!.state === "confirmed") {
+            transitionBooking(randomBooking!.id, "pending_deposit");
+            addActorLog({ actor: "supervisor", action: `Chaos: Payment reversed for ${randomBooking!.guest_name}`, type: "chaos" });
           }
           break;
       }

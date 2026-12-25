@@ -167,8 +167,8 @@ export function usePushNotifications() {
         {
           user_id: user.id,
           endpoint: json.endpoint!,
-          p256dh: json.keys!.p256dh,
-          auth: json.keys!.auth,
+          p256dh: json.keys!["p256dh"]!,
+          auth: json.keys!["auth"]!,
           user_agent: navigator.userAgent.slice(0, 300),
           platform: isIOS() ? "ios" : /android/i.test(navigator.userAgent) ? "android" : "desktop",
           standalone: isStandaloneDisplay(),

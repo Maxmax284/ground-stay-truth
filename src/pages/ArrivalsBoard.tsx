@@ -7,9 +7,9 @@
  * moves a booking, price, room or pickup status on its own.
  */
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -67,7 +67,7 @@ function dayLabel(date: string) {
 
 function RowCard({ row, onOpen }: { row: ArrivalsBoardRow; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
-  const flightTone = row.flight?.flight_status ? FLIGHT_TONE[row.flight.flight_status] ?? FLIGHT_TONE.scheduled : null;
+  const flightTone = row.flight?.flight_status ? FLIGHT_TONE[row.flight.flight_status] ?? FLIGHT_TONE["scheduled"] : null;
   const progress = useArrivalProgress();
   const live = isArrivalLive(row);
   const inHouse = row.state === "checked_in";

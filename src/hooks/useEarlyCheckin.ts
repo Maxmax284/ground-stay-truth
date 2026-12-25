@@ -30,7 +30,7 @@ export function useBufferViolation(
       if (error) throw error;
       if (!data || data.length === 0) return { violated: false, hoursShort: 0 };
 
-      const prevCheckOut = new Date(data[0].check_out);
+      const prevCheckOut = new Date(data[0]!.check_out);
       const ourCheckIn = new Date(checkInDate!);
       const gapHours = (ourCheckIn.getTime() - prevCheckOut.getTime()) / (1000 * 60 * 60);
 
@@ -38,8 +38,8 @@ export function useBufferViolation(
         return {
           violated: true,
           hoursShort: Math.round(cleaningBufferHours - gapHours),
-          previousBookingId: data[0].id,
-          previousCheckOut: data[0].check_out,
+          previousBookingId: data[0]!.id,
+          previousCheckOut: data[0]!.check_out,
         };
       }
 
@@ -104,7 +104,7 @@ export function useResolveEarlyCheckinRequest() {
       requestId: string;
       bookingId: string;
       status: "approved" | "denied";
-      responseNote?: string;
+      responseNote?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase

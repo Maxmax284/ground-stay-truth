@@ -7,10 +7,10 @@ interface GuestRecoveryNoticeProps {
   /** Short plain-English explanation of what didn't happen. */
   message: string;
   /** Optional URL the guest can open manually when an automatic redirect never fired. */
-  link?: string | null;
+  link?: string | null | undefined;
   linkLabel?: string;
   /** Optional retry handler (re-run the action that stalled). */
-  onRetry?: () => void;
+  onRetry?: (() => void) | undefined;
   retryLabel?: string;
   onDismiss?: () => void;
 }

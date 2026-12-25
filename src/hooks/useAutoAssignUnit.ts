@@ -86,8 +86,8 @@ export function useAutoAssignUnit(
         if (!error && data && typeof data === "object" && "available" in data) {
           const d = data as {
             available: boolean;
-            unit_id?: string;
-            unit_name?: string;
+            unit_id?: string | undefined;
+            unit_name?: string | undefined;
             available_count?: number;
             total_count?: number;
           };

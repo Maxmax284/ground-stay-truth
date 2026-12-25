@@ -114,8 +114,8 @@ describe("source hierarchy", () => {
       ["to_code", "scheduled_arrival"],
     );
     expect(conflicts).toHaveLength(1);
-    expect(conflicts[0].fieldName).toBe("to_code");
-    expect(conflicts[0].severity).toBe("critical");
+    expect(conflicts[0]!.fieldName).toBe("to_code");
+    expect(conflicts[0]!.severity).toBe("critical");
   });
 
   it("ignores trivial time drift but catches a real change", () => {
@@ -133,14 +133,14 @@ describe("multi-leg journeys, timezones and rollovers", () => {
 
   it("survives a date rollover across zones", () => {
     const risks = assessConnections(legs, { f1: fact({ scheduled_arrival: "2026-10-02T06:00:00Z" }) });
-    expect(risks[0].level).toBe("comfortable");
-    expect(risks[0].minutesBetween).toBe(180);
+    expect(risks[0]!.level).toBe("comfortable");
+    expect(risks[0]!.minutesBetween).toBe(180);
   });
 
   it("calls a broken onward connection what it is", () => {
-    const broken = [legs[0], leg({ leg_order: 2, from_code: "TPE", to_code: "BKK", scheduled_departure: "2026-10-02T05:00:00Z" })];
+    const broken = [legs[0]!, leg({ leg_order: 2, from_code: "TPE", to_code: "BKK", scheduled_departure: "2026-10-02T05:00:00Z" })];
     const risks = assessConnections(broken, { f1: fact({ estimated_arrival: "2026-10-02T06:00:00Z" }) });
-    expect(risks[0].level).toBe("broken");
+    expect(risks[0]!.level).toBe("broken");
   });
 
   it("treats a ferry handoff as needing more slack", () => {
@@ -149,12 +149,12 @@ describe("multi-leg journeys, timezones and rollovers", () => {
       leg({ leg_order: 2, leg_type: "ferry", from_code: "URT", to_name: "Nathon Pier", scheduled_departure: "2026-10-02T11:30:00Z", is_final_leg: true }),
     ];
     const risks = assessConnections(ferry, { f1: fact({ scheduled_arrival: "2026-10-02T10:00:00Z" }) });
-    expect(risks[0].level).toBe("tight");
+    expect(risks[0]!.level).toBe("tight");
   });
 
   it("returns unknown instead of guessing when times are missing", () => {
     const risks = assessConnections([leg({ leg_order: 1 }), leg({ leg_order: 2 })]);
-    expect(risks[0].level).toBe("unknown");
+    expect(risks[0]!.level).toBe("unknown");
   });
 });
 

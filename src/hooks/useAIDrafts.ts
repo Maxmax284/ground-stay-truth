@@ -85,10 +85,10 @@ export function useAIDrafts(status: AIDraftStatus | "all" = "pending", limit = 5
     mutationFn: async (input: {
       draft: AIDraft;
       decision: Exclude<AIDraftStatus, "pending" | "expired">;
-      note?: string;
+      note?: string | undefined;
       /** Approve + auto-apply, for the low-risk housekeeping category only. */
-      execute?: boolean;
-    }): Promise<{ executed: boolean; describe?: string; executionError?: string }> => {
+      execute?: boolean | undefined;
+    }): Promise<{ executed: boolean; describe?: string | undefined; executionError?: string | undefined }> => {
       const { draft, decision, note } = input;
       const shouldExecute =
         input.execute === true && decision === "approved" && isDraftAutoApplicable(draft);

@@ -113,8 +113,8 @@ export function SecurityDepositSection({ bookingId, bookingState }: { bookingId:
     setUploadingEvidence(true);
     try {
       const file = e.target.files[0];
-      const path = `${bookingId}/${Date.now()}_${file.name}`;
-      const { error: uploadErr } = await supabase.storage.from("maintenance-photos").upload(path, file);
+      const path = `${bookingId}/${Date.now()}_${file!.name}`;
+      const { error: uploadErr } = await supabase.storage.from("maintenance-photos").upload(path, file!);
       if (uploadErr) throw uploadErr;
       const { data: urlData } = supabase.storage.from("maintenance-photos").getPublicUrl(path);
       const existingUrls = (deposit as any).deduction_evidence_urls ?? [];

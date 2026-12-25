@@ -62,11 +62,11 @@ function findTides(times: string[], heights: (number | null)[]): TideEvent[] {
     const cur = heights[i];
     const next = heights[i + 1];
     if (prev === null || cur === null || next === null) continue;
-    const isHigh = cur >= prev && cur > next;
-    const isLow = cur <= prev && cur < next;
+    const isHigh = cur! >= prev! && cur! > next!;
+    const isLow = cur! <= prev! && cur! < next!;
     if (!isHigh && !isLow) continue;
-    if (new Date(times[i]).getTime() < now - 30 * 60 * 1000) continue;
-    out.push({ time: times[i], type: isHigh ? "high" : "low", height: cur });
+    if (new Date(times[i]!).getTime() < now - 30 * 60 * 1000) continue;
+    out.push({ time: times[i]!, type: isHigh ? "high" : "low", height: cur! });
     if (out.length >= 4) break;
   }
   return out;

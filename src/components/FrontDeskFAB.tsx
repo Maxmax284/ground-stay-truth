@@ -4,7 +4,7 @@
 // action event to switch to the Messages tab. Otherwise navigates there.
 
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@/lib/router-compat";
 import { LifeBuoy, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useGuestInboxSummary } from "@/hooks/useGuestInboxSummary";

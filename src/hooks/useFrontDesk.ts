@@ -40,7 +40,7 @@ export type FrontDeskBooking = {
   totalPaid: number;
   depositPaid: boolean;
   securityDeposit: { status: string; amount_held: number } | null;
-  turnover: { id?: string; status: string } | null;
+  turnover: { id?: string | undefined; status: string } | null;
   docCount: number;
   docTypes: string[];
   nights: number;
@@ -475,7 +475,7 @@ export function useMarkArrived() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ bookingId, note }: { bookingId: string; note?: string }) => {
+    mutationFn: async ({ bookingId, note }: { bookingId: string; note?: string | undefined }) => {
       const { error } = await supabase
         .from("bookings")
         .update({

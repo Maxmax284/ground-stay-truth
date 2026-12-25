@@ -1253,8 +1253,8 @@ export const ALL_ARRIVAL_LOCATIONS = [
 
 /** Get fact sheet for any arrival location */
 export function getFactsForLocation(locationId: string): AirportFacts | PierFacts | BusFacts | null {
-  if (locationId === "bkk" || locationId === "samui") return AIRPORT_FACTS[locationId];
-  if (locationId === "nathon" || locationId === "lipa_noi") return PIER_FACTS[locationId];
+  if (locationId === "bkk" || locationId === "samui") return AIRPORT_FACTS[locationId] ?? null;
+  if (locationId === "nathon" || locationId === "lipa_noi") return PIER_FACTS[locationId] ?? null;
   if (locationId === "bus") return BUS_FACTS;
   return null;
 }

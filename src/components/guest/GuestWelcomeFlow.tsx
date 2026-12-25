@@ -21,8 +21,8 @@ export interface GuestWelcomeFlowProps {
   stage: JourneyStage | null;
   bookingId: string | null;
   checkIn: string | null;
-  unitName?: string | null;
-  guestName?: string | null;
+  unitName?: string | null | undefined;
+  guestName?: string | null | undefined;
   /** Airport for the leg they're on, already resolved by the portal. */
   legAirport: { code: string; label: string } | null;
   /** Staff have enabled a pickup for this booking. */

@@ -13,7 +13,7 @@ const QUICK_HOURS = [6, 12, 24, 48, 72];
 
 interface Props {
   bookingId: string | null;
-  state?: string;
+  state?: string | undefined;
   info: BookingDeadlineInfo | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;

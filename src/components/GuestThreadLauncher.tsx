@@ -7,12 +7,12 @@ import { useMarkMessagesRead } from "@/hooks/useBookings";
 
 interface GuestThreadLauncherProps {
   bookingId: string;
-  guestName?: string | null;
-  headline?: string;
+  guestName?: string | null | undefined;
+  headline?: string | undefined;
   /** Custom trigger (e.g. the last-message snapshot on a card). */
   trigger?: ReactNode;
   className?: string;
-  onOpenBooking?: () => void;
+  onOpenBooking?: (() => void) | undefined;
 }
 
 /**

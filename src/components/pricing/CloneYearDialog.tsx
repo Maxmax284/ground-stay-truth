@@ -110,7 +110,7 @@ export function CloneYearDialog() {
 
         if (existing && existing.length > 0) {
           skipped++;
-          skipReasons.push(`"${r.name}" (overlaps "${existing[0].name}")`);
+          skipReasons.push(`"${r.name}" (overlaps "${existing[0]!.name}")`);
           continue;
         }
 
@@ -119,8 +119,8 @@ export function CloneYearDialog() {
             `${r.name} (${targetYear})`,
           unit_id: (r as any).group_id ? null : r.unit_id,
           group_id: (r as any).group_id ?? null,
-          start_date: newStart,
-          end_date: newEnd,
+          start_date: newStart!,
+          end_date: newEnd!,
           price: r.price,
           weekend_price: r.weekend_price,
           adjustment_type: (r as any).adjustment_type ?? "absolute",

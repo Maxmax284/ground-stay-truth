@@ -15,7 +15,7 @@ export interface ArrivalCountdownProps {
   /** ISO check-in date from the booking. */
   checkIn: string | null;
   /** Unit name, when the guest already knows which room is theirs. */
-  unitName?: string | null;
+  unitName?: string | null | undefined;
   now?: Date;
 }
 

@@ -30,7 +30,7 @@ export function PricingCoverageBanner() {
         // room type — group rules apply to every room in the group.
         const unitRules = getRulesForUnit(rules, u as any);
         const covered = unitRules.some(
-          (r) => r.start_date <= horizonISO && r.end_date >= todayISO
+          (r) => r.start_date <= horizonISO! && r.end_date >= todayISO!
         );
         return !covered;
       })

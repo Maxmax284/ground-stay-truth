@@ -7,7 +7,7 @@ export function isDepositLink(metadata: unknown): boolean {
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return false;
   const m = metadata as Record<string, unknown>;
   // Missing metadata is not proof that a historical link was a deposit.
-  return m.collect === "deposit" && m.payment_type === "deposit";
+  return m["collect"] === "deposit" && m["payment_type"] === "deposit";
 }
 
 export function depositCheckoutAmount(total: number, percentage: number, override?: unknown): number | null {
@@ -27,9 +27,9 @@ export function canCreateManualBalance(role: string, acknowledged: unknown): boo
 export function isManualBalanceLink(metadata: unknown): boolean {
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return false;
   const m = metadata as Record<string, unknown>;
-  return m.collect === "balance" && m.payment_type === "balance"
-    && m.created_via === "create-payment-link" && m.manual_balance === true
-    && m.fee_acknowledged === true && ["admin", "manager"].includes(String(m.role));
+  return m["collect"] === "balance" && m["payment_type"] === "balance"
+    && m["created_via"] === "create-payment-link" && m["manual_balance"] === true
+    && m["fee_acknowledged"] === true && ["admin", "manager"].includes(String(m["role"]));
 }
 
 export function remainingBalance(total: number, payments: Array<{ amount: number; status: string; refund_amount?: number | null; payment_type?: string | null }>): number | null {

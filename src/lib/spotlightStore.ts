@@ -21,7 +21,7 @@ export interface Spotlight {
   kind: SpotlightKind;
   ids: string[];
   /** Short human reason, e.g. "Check-ins today". */
-  reason?: string;
+  reason?: string | undefined;
   source: "kru_glitch" | "shortcut";
   at: number;
   durationMs: number;
@@ -58,7 +58,7 @@ export function setSpotlight(
   expiryTimer = setTimeout(() => {
     // Only expire the spotlight we scheduled.
     clearSpotlight();
-  }, current.durationMs);
+  }, current!.durationMs);
   return current;
 }
 

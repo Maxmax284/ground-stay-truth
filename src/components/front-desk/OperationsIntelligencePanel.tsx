@@ -57,7 +57,7 @@ interface Props {
   };
   todaysPickupCount: number;
   turnoverPendingCount: number;
-  pickupByBooking?: PickupMap;
+  pickupByBooking?: PickupMap | undefined;
 }
 
 type TileKey =
@@ -335,7 +335,7 @@ function DrillDownList({
   onOpen,
 }: {
   tile: TileDef | null;
-  pickupByBooking?: PickupMap;
+  pickupByBooking?: PickupMap | undefined;
   onOpen: (id: string) => void;
 }) {
   if (!tile) return null;

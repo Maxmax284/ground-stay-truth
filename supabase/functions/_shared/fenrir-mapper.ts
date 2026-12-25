@@ -103,11 +103,11 @@ export async function scrubDetails(
     if (v === null || v === undefined) continue;
     if (PII_KEYS.has(k)) continue; // drop raw PII entirely
     if (k === "actor_email" && typeof v === "string") {
-      out.actor_email_hash = await sha256Hex(v);
+      out["actor_email_hash"] = await sha256Hex(v);
       continue;
     }
     if (k === "amount" && typeof v === "number") {
-      out.amount_bucket = bucketAmount(v);
+      out["amount_bucket"] = bucketAmount(v);
       continue;
     }
     if (k === "fields_accessed" || k === "fields_changed") {

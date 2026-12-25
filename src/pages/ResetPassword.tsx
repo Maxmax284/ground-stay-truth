@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { clearAllMfaTrust } from "@/lib/mfaTrust";
 import { Button } from "@/components/ui/button";
@@ -173,7 +173,7 @@ const ResetPassword = () => {
     const { data, error } = await supabase.functions.invoke("mfa-manage", {
       body: { action: "use_code", code: recoveryCode },
     });
-    const message = (data as { error?: string } | null)?.error;
+    const message = (data as { error?: string | undefined } | null)?.error;
     if (error || message) {
       setVerifyingMfa(false);
       toast({

@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 export interface NotifyPayload {
   event_type: string;
   subject_id?: string;
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, unknown> | undefined;
   target_user_ids?: string[];
   target_roles?: string[];
   guest_user_id?: string;

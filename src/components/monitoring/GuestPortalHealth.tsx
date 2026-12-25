@@ -27,7 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   Users,
   CreditCard,
@@ -711,8 +711,8 @@ function Stat({
   icon: typeof Users;
   label: string;
   value: number;
-  sub?: string;
-  tone?: "ok" | "bad";
+  sub?: string | undefined;
+  tone?: "ok" | "bad" | undefined;
 }) {
   return (
     <div className="rounded-md border p-3">
@@ -732,7 +732,7 @@ function Stat({
   );
 }
 
-function FunnelPill({ label, value, tone }: { label: string; value: number; tone?: "ok" | "warn" | "bad" }) {
+function FunnelPill({ label, value, tone }: { label: string; value: number; tone?: "ok" | "warn" | "bad" | undefined }) {
   const cls =
     tone === "ok"
       ? "border-emerald-500/30 text-emerald-700 dark:text-emerald-400"

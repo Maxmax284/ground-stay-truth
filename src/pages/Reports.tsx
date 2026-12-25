@@ -58,7 +58,7 @@ const Reports = () => {
                 monthOffset={monthOffset}
                 setMonthOffset={setMonthOffset}
                 reports={reports}
-                t={t}
+                t={(key, opts) => String(t(key, opts ?? {}))}
                 currencySymbol={currencySymbol}
                 policies={policies}
               />
@@ -79,7 +79,7 @@ const Reports = () => {
             monthOffset={monthOffset}
             setMonthOffset={setMonthOffset}
             reports={reports}
-            t={t}
+            t={(key, opts) => String(t(key, opts ?? {}))}
             currencySymbol={currencySymbol}
             policies={policies}
           />

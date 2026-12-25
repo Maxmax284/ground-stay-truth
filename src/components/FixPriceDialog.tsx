@@ -34,11 +34,11 @@ interface Props {
     check_in: string;
     check_out: string;
     num_guests?: number | null;
-    unit_id?: string | null;
+    unit_id?: string | null | undefined;
     property_id?: string | null;
   };
   payments: any[] | null | undefined;
-  policies?: any[];
+  policies?: any[] | undefined;
 }
 
 type ReasonKey = "solo" | "wrong_rate" | "other";

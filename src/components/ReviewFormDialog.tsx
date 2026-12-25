@@ -19,7 +19,7 @@ interface ReviewFormDialogProps {
   guestName: string | null;
   checkOut?: string;
   checkIn?: string;
-  unitName?: string;
+  unitName?: string | undefined;
   stayNights?: number;
 }
 

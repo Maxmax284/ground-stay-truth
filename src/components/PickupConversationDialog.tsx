@@ -4,7 +4,7 @@ import { PickupConversation } from "@/components/PickupConversation";
 
 interface Props {
   pickupId: string | null;
-  guestName?: string | null;
+  guestName?: string | null | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }

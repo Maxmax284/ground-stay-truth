@@ -19,7 +19,7 @@ export type PricingRuleWithScope = PricingRule & {
  */
 function scopeFilter<T extends { eq: (col: string, val: any) => T }>(
   query: T,
-  rule: { unit_id?: string | null; group_id?: string | null }
+  rule: { unit_id?: string | null | undefined; group_id?: string | null | undefined }
 ): T {
   return rule.group_id
     ? query.eq("group_id", rule.group_id)

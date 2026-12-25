@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import lamaiCampLogo from "@/assets/lamai-camp-logo.jpg.asset.json";
 
 const EntrySection = () => (

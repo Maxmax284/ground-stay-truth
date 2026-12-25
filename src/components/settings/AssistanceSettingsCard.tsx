@@ -31,17 +31,17 @@ export function AssistanceSettingsCard() {
 
   const savePhone = (key: string) => {
     const raw = vals[key]?.trim();
-    if (!raw) return save(key, null);
+    if (!raw) { save(key, null); return; }
     const n = normalizeIntlPhone(raw);
-    if (!n) return toast.error("Use international format with country code, e.g. +66 81 234 5678");
+    if (!n) { toast.error("Use international format with country code, e.g. +66 81 234 5678"); return; }
     setVals((v) => ({ ...v, [key]: n }));
     save(key, n);
   };
 
-  const waPreview = toWaLink(normalizeIntlPhone(vals.whatsapp_display_number));
-  const telPreview = toTelLink(normalizeIntlPhone(vals.urgent_call_number));
-  const waInvalid = !!vals.whatsapp_display_number?.trim() && !waPreview;
-  const telInvalid = !!vals.urgent_call_number?.trim() && !telPreview;
+  const waPreview = toWaLink(normalizeIntlPhone(vals["whatsapp_display_number"]));
+  const telPreview = toTelLink(normalizeIntlPhone(vals["urgent_call_number"]));
+  const waInvalid = !!vals["whatsapp_display_number"]?.trim() && !waPreview;
+  const telInvalid = !!vals["urgent_call_number"]?.trim() && !telPreview;
 
   const copy = (t: string) => navigator.clipboard?.writeText(t).then(() => toast.success("Link copied"), () => toast.error("Couldn't copy"));
 
@@ -58,7 +58,7 @@ export function AssistanceSettingsCard() {
         <div className="space-y-1.5 rounded-md border border-border p-3">
           <label className="text-xs font-medium flex items-center gap-1.5"><MessageCircle className="h-3.5 w-3.5" />Official WhatsApp Business Number</label>
           <div className="flex gap-2">
-            <Input inputMode="tel" placeholder="+66 81 234 5678" value={vals.whatsapp_display_number ?? ""}
+            <Input inputMode="tel" placeholder="+66 81 234 5678" value={vals["whatsapp_display_number"] ?? ""}
               onChange={(e) => setVals((v) => ({ ...v, whatsapp_display_number: e.target.value }))} />
             <Button size="sm" onClick={() => savePhone("whatsapp_display_number")} disabled={waInvalid}>Save</Button>
           </div>
@@ -76,7 +76,7 @@ export function AssistanceSettingsCard() {
         <div className="space-y-1.5 rounded-md border border-border p-3">
           <label className="text-xs font-medium flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" />Urgent Assistance Call Number</label>
           <div className="flex gap-2">
-            <Input inputMode="tel" placeholder="+66 81 234 5678" value={vals.urgent_call_number ?? ""}
+            <Input inputMode="tel" placeholder="+66 81 234 5678" value={vals["urgent_call_number"] ?? ""}
               onChange={(e) => setVals((v) => ({ ...v, urgent_call_number: e.target.value }))} />
             <Button size="sm" onClick={() => savePhone("urgent_call_number")} disabled={telInvalid}>Save</Button>
           </div>
@@ -96,17 +96,17 @@ export function AssistanceSettingsCard() {
         <div className="space-y-1">
           <label className="text-xs font-medium">Staffed hours (Bangkok time)</label>
           <div className="flex gap-2">
-            <Input value={vals.staffed_hours_text ?? ""} placeholder="Front desk staffed 08:00–20:00 (Bangkok time)"
+            <Input value={vals["staffed_hours_text"] ?? ""} placeholder="Front desk staffed 08:00–20:00 (Bangkok time)"
               onChange={(e) => setVals((v) => ({ ...v, staffed_hours_text: e.target.value }))} />
-            <Button size="sm" onClick={() => save("staffed_hours_text", vals.staffed_hours_text?.trim() || null)}>Save</Button>
+            <Button size="sm" onClick={() => save("staffed_hours_text", vals["staffed_hours_text"]?.trim() || null)}>Save</Button>
           </div>
         </div>
         <div className="space-y-1">
           <label className="text-xs font-medium">After-hours notice to guests</label>
-          <Textarea rows={2} value={vals.after_hours_notice ?? ""}
+          <Textarea rows={2} value={vals["after_hours_notice"] ?? ""}
             placeholder="Messages may not be seen right away, especially at night. This is not a guaranteed 24/7 service."
             onChange={(e) => setVals((v) => ({ ...v, after_hours_notice: e.target.value }))} />
-          <Button size="sm" onClick={() => save("after_hours_notice", vals.after_hours_notice?.trim() || null)}>Save</Button>
+          <Button size="sm" onClick={() => save("after_hours_notice", vals["after_hours_notice"]?.trim() || null)}>Save</Button>
         </div>
         <div className="flex items-start justify-between gap-3 rounded-md border border-border p-3">
           <div>

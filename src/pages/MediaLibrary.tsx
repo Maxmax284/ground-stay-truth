@@ -58,7 +58,7 @@ type UploadJob = {
   status: "uploading" | "done" | "error";
   file: File;
   folder: string;
-  error?: string;
+  error?: string | undefined;
 };
 
 const errorMessage = (err: unknown) => err instanceof Error ? err.message : String(err || "Failed");
@@ -302,7 +302,7 @@ export default function MediaLibrary() {
     let failed = 0;
     for (let i = 0; i < files.length; i++) {
       const file = files[i]; const job = jobs[i];
-      const ok = await uploadOne(file, job.id, folder);
+      const ok = await uploadOne(file!, job!.id, folder);
       if (ok) succeeded++;
       else failed++;
     }
@@ -442,7 +442,7 @@ export default function MediaLibrary() {
   const runZipDownload = async (rows: PhotoRow[], label: string, pass = 0) => {
     if (zipProgress) return;
     if (rows.length === 0) { toast({ title: "Nothing to download" }); return; }
-    if (rows.length === 1) { await handleSingleDownload(rows[0]); return; }
+    if (rows.length === 1) { await handleSingleDownload(rows[0]!); return; }
     if (pass === 0 && rows.length > 200 && !window.confirm(`Download ${rows.length} photos as one zip? This may take a few minutes.`)) return;
 
     const controller = new AbortController();

@@ -77,7 +77,7 @@ async function callCreate(bookingId: string, regenerate: boolean, collect: Colle
     payment_link_id: string;
     amount: number;
     currency: string;
-    label?: string;
+    label?: string | undefined;
     email_sent?: boolean;
     notification_created?: boolean;
   };

@@ -263,7 +263,7 @@ export function WhatsAppMetaSetupWizard() {
         </div>
         <div className="space-y-2 pt-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium">Step {stepIdx + 1} of {STEPS.length} — {step.label}</span>
+            <span className="font-medium">Step {stepIdx + 1} of {STEPS.length} — {step!.label}</span>
             <span className="text-muted-foreground">{Math.round(progressPct)}%</span>
           </div>
           <Progress value={progressPct} className="h-1.5" />
@@ -294,7 +294,7 @@ export function WhatsAppMetaSetupWizard() {
 
       <CardContent className="space-y-4">
         {/* ─── STEP 1: Meta account & app ─── */}
-        {step.key === "account" && (
+        {step!.key === "account" && (
           <div className="space-y-4">
             <div className="rounded-md border bg-muted/30 p-4 space-y-3">
               <p className="text-sm font-semibold">Before you start, you need:</p>
@@ -340,7 +340,7 @@ export function WhatsAppMetaSetupWizard() {
         )}
 
         {/* ─── STEP 2: Phone number ─── */}
-        {step.key === "phone" && (
+        {step!.key === "phone" && (
           <div className="space-y-4">
             <p className="text-xs text-muted-foreground">
               On the <em>WhatsApp → API Setup</em> page in your Meta app, you'll choose a phone number. Two options:
@@ -409,7 +409,7 @@ export function WhatsAppMetaSetupWizard() {
         )}
 
         {/* ─── STEP 3: Permanent token ─── */}
-        {step.key === "token" && (
+        {step!.key === "token" && (
           <div className="space-y-4">
             <Alert variant="destructive" className="border-destructive/40 bg-destructive/5">
               <AlertTriangle className="h-4 w-4" />
@@ -459,7 +459,7 @@ export function WhatsAppMetaSetupWizard() {
         )}
 
         {/* ─── STEP 4: Webhook ─── */}
-        {step.key === "webhook" && (
+        {step!.key === "webhook" && (
           <div className="space-y-4">
             <p className="text-xs text-muted-foreground">
               In your Meta app, go to <em>WhatsApp → Configuration → Webhook</em> and click <strong>Edit</strong>.
@@ -497,7 +497,7 @@ export function WhatsAppMetaSetupWizard() {
                     size="sm"
                     variant="outline"
                     className="mt-1 text-[11px]"
-                    onClick={() => copy(editing["whatsapp_meta_webhook_verify_token"])}
+                    onClick={() => copy(editing["whatsapp_meta_webhook_verify_token"]!)}
                   >
                     <Copy className="h-3 w-3 mr-1" /> Copy verify token
                   </Button>
@@ -518,7 +518,7 @@ export function WhatsAppMetaSetupWizard() {
         )}
 
         {/* ─── STEP 5: Test & templates ─── */}
-        {step.key === "test" && (
+        {step!.key === "test" && (
           <div className="space-y-4">
             <div className="rounded-md border bg-muted/30 p-3 space-y-3">
               <Label className="text-sm font-medium">Send a test message</Label>
@@ -585,7 +585,7 @@ export function WhatsAppMetaSetupWizard() {
             <Button
               size="sm"
               onClick={() => setStepIdx((i) => Math.min(STEPS.length - 1, i + 1))}
-              disabled={!stepSatisfied[step.key]}
+              disabled={!stepSatisfied[step!.key]}
             >
               Next <ChevronRight className="h-4 w-4 ml-1" />
             </Button>

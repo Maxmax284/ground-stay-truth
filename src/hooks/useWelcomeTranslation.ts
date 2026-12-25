@@ -89,12 +89,12 @@ export function useWelcomeTranslation(
 
         const translatedMsg = results[0];
         const translatedSections: WelcomeSection[] = sections.map((_, i) => ({
-          title: results[1 + i * 2],
-          content: results[2 + i * 2],
+          title: results[1 + i * 2]!,
+          content: results[2 + i * 2]!,
         }));
 
         const out: TranslatedWelcome = {
-          welcome_message: translatedMsg,
+          welcome_message: translatedMsg!,
           sections: translatedSections,
         };
 

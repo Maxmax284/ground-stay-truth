@@ -37,7 +37,7 @@ export interface DraftLeg {
   to_name?: string | null;
   scheduled_departure?: string | null;
   scheduled_arrival?: string | null;
-  notes?: string | null;
+  notes?: string | null | undefined;
   is_final_leg?: boolean;
   confidence?: "low" | "medium" | "high" | "unknown";
 }
@@ -62,7 +62,7 @@ export function needsOnwardTravel(legs: Array<{ leg_order: number; to_code?: str
   if (!legs.length) return false;
   const ordered = [...legs].sort((a, b) => a.leg_order - b.leg_order);
   const last = ordered[ordered.length - 1];
-  return !isSamuiArrival(last.to_code);
+  return !isSamuiArrival(last!.to_code);
 }
 
 /** Plain-language nudge for the missing hop. Guest-readable, no jargon. */
@@ -76,7 +76,7 @@ export function pickFinalLegOrder(legs: Array<{ leg_order: number; to_code?: str
   if (!legs.length) return null;
   const ordered = [...legs].sort((a, b) => a.leg_order - b.leg_order);
   const island = [...ordered].reverse().find((l) => isSamuiArrival(l.to_code));
-  return (island ?? ordered[ordered.length - 1]).leg_order;
+  return (island ?? ordered[ordered.length - 1])!.leg_order;
 }
 
 // ── Codeshare ────────────────────────────────────────────────────────────────
@@ -262,12 +262,12 @@ export function legsFromExtraction(payload: ExtractionPayload): DraftLeg[] {
   const drafts: DraftLeg[] = [];
 
   rows.forEach((row) => {
-    const legType = asLegType(row.leg_type ?? row.type);
-    const marketed = normalizeFlightNumber(String(row.flight_number ?? row.marketed_flight_number ?? "")) ?? null;
-    const from = normalizeCode(String(row.from_code ?? row.from ?? row.origin ?? ""));
-    const to = normalizeCode(String(row.to_code ?? row.to ?? row.destination ?? ""));
-    const dep = asIso(row.scheduled_departure ?? row.departure ?? row.depart_at);
-    const arr = asIso(row.scheduled_arrival ?? row.arrival ?? row.arrive_at);
+    const legType = asLegType(row["leg_type"] ?? row["type"]);
+    const marketed = normalizeFlightNumber(String(row["flight_number"] ?? row["marketed_flight_number"] ?? "")) ?? null;
+    const from = normalizeCode(String(row["from_code"] ?? row["from"] ?? row["origin"] ?? ""));
+    const to = normalizeCode(String(row["to_code"] ?? row["to"] ?? row["destination"] ?? ""));
+    const dep = asIso(row["scheduled_departure"] ?? row["departure"] ?? row["depart_at"]);
+    const arr = asIso(row["scheduled_arrival"] ?? row["arrival"] ?? row["arrive_at"]);
 
     // A leg with neither a number nor a route tells us nothing usable.
     if (!marketed && !(from && to)) return;
@@ -278,11 +278,11 @@ export function legsFromExtraction(payload: ExtractionPayload): DraftLeg[] {
       leg_type: legType,
       marketed_flight_number: marketed,
       operating_flight_number: known?.operatingFlightNumber ?? null,
-      operating_carrier: known?.operatingCarrier ?? (typeof row.carrier === "string" ? row.carrier : null),
+      operating_carrier: known?.operatingCarrier ?? (typeof row["carrier"] === "string" ? row["carrier"] : null),
       from_code: from,
       to_code: to,
-      from_name: typeof row.from_name === "string" ? row.from_name : null,
-      to_name: typeof row.to_name === "string" ? row.to_name : null,
+      from_name: typeof row["from_name"] === "string" ? row["from_name"] : null,
+      to_name: typeof row["to_name"] === "string" ? row["to_name"] : null,
       scheduled_departure: dep,
       scheduled_arrival: arr,
       confidence: marketed && dep ? "high" : marketed || (from && to) ? "medium" : "low",
@@ -327,7 +327,7 @@ export function readIntakeStatus(input: {
     const last = ordered[ordered.length - 1];
     return {
       headline: "One hop missing",
-      detail: onwardPrompt(last.to_name, last.to_code),
+      detail: onwardPrompt(last!.to_name, last!.to_code),
       action: "add_onward",
       complete: false,
     };

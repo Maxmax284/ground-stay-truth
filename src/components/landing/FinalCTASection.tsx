@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import lamaiLogo from "@/assets/lamai-logo.png";
 
 const FinalCTASection = () => (

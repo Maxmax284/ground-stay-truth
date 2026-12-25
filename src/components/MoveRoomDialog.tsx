@@ -16,8 +16,8 @@ export interface MoveRoomBooking {
   unit_id: string | null;
   check_in: string;
   check_out: string;
-  unitName?: string | null;
-  guestName?: string | null;
+  unitName?: string | null | undefined;
+  guestName?: string | null | undefined;
 }
 
 interface MoveRoomDialogProps {

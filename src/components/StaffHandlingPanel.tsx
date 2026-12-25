@@ -60,7 +60,7 @@ export function StaffHandlingPanel({ bookingId, booking, canEdit }: Props) {
               checked={payOnArrival}
               disabled={!canEdit || setPay.isPending}
               onCheckedChange={(v) =>
-                setPay.mutate({ bookingId, value: v, reason: reasons.pay_on_arrival })
+                setPay.mutate({ bookingId, value: v, reason: reasons["pay_on_arrival"] })
               }
             />
           </div>
@@ -68,7 +68,7 @@ export function StaffHandlingPanel({ bookingId, booking, canEdit }: Props) {
             <Input
               className="h-8 text-xs"
               placeholder={t("staffHandling.payOnArrival.notePlaceholder")}
-              value={reasons.pay_on_arrival ?? ""}
+              value={reasons["pay_on_arrival"] ?? ""}
               onChange={(e) => setReasons((r) => ({ ...r, pay_on_arrival: e.target.value }))}
             />
           )}

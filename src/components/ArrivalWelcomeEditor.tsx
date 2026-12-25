@@ -138,7 +138,7 @@ export function ArrivalWelcomeEditor() {
   const updateSection = (airport: string, idx: number, field: keyof WelcomeSection, value: string) => {
     const current = getTemplate(airport);
     const sections = [...current.sections];
-    sections[idx] = { ...sections[idx], [field]: value };
+    sections[idx] = { ...sections[idx]!, [field]: value };
     setTemplate(airport, { ...current, sections });
   };
 
@@ -169,7 +169,7 @@ export function ArrivalWelcomeEditor() {
   const updatePhoto = (airport: string, idx: number, field: keyof WelcomePhoto, value: any) => {
     const current = getTemplate(airport);
     const photos = [...current.photos];
-    photos[idx] = { ...photos[idx], [field]: value };
+    photos[idx] = { ...photos[idx]!, [field]: value };
     setTemplate(airport, { ...current, photos });
   };
 
@@ -434,7 +434,7 @@ export function ArrivalWelcomeEditor() {
                         <div className="grid gap-1">
                           {getJourneyTemplates(airport.id as any).map(t => {
                             const alreadyExists = template.sections.some(s =>
-                              s.title.toLowerCase().includes(t.title.toLowerCase().split(" ")[0])
+                              s.title.toLowerCase().includes(t.title.toLowerCase().split(" ")[0]!)
                             );
                             return (
                               <button
@@ -518,7 +518,7 @@ export function ArrivalWelcomeEditor() {
                     onRemove={() => removeSection(airport.id, idx)}
                     onMoveUp={idx > 0 ? () => {
                       const sections = [...template.sections];
-                      [sections[idx - 1], sections[idx]] = [sections[idx], sections[idx - 1]];
+                      [sections[idx - 1], sections[idx]] = [sections[idx]!, sections[idx - 1]!];
                       // Also update photo section_index references
                       const photos = template.photos.map(p => {
                         if (p.section_index === idx) return { ...p, section_index: idx - 1 };
@@ -529,7 +529,7 @@ export function ArrivalWelcomeEditor() {
                     } : undefined}
                     onMoveDown={idx < template.sections.length - 1 ? () => {
                       const sections = [...template.sections];
-                      [sections[idx], sections[idx + 1]] = [sections[idx + 1], sections[idx]];
+                      [sections[idx], sections[idx + 1]] = [sections[idx + 1]!, sections[idx]!];
                       const photos = template.photos.map(p => {
                         if (p.section_index === idx) return { ...p, section_index: idx + 1 };
                         if (p.section_index === idx + 1) return { ...p, section_index: idx };

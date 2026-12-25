@@ -27,7 +27,7 @@ import { useAIAssistant } from "@/hooks/useAIAssistant";
 import { createNotifications } from "@/hooks/useNotifications";
 import { supabase } from "@/integrations/supabase/client";
 
-interface BookingStateTransitionProps { bookingId: string; currentState: BookingState; isAdmin: boolean; checkInDate?: string; totalPrice?: number | null; unitId?: string; }
+interface BookingStateTransitionProps { bookingId: string; currentState: BookingState; isAdmin: boolean; checkInDate?: string; totalPrice?: number | null; unitId?: string | undefined; }
 
 export function BookingStateTransition({ bookingId, currentState, isAdmin, checkInDate, totalPrice, unitId }: BookingStateTransitionProps) {
   const { t } = useTranslation();

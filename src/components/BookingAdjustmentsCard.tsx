@@ -19,7 +19,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 interface Props {
   bookingId: string;
   canManage: boolean;
-  policies?: any[];
+  policies?: any[] | undefined;
 }
 
 export function BookingAdjustmentsCard({ bookingId, canManage, policies }: Props) {

@@ -54,7 +54,7 @@ export function useDisplayLabels() {
   const { t, i18n } = useTranslation();
 
   const label = (group: LabelGroup, code: string | null | undefined, fallback?: string) =>
-    translateLabel(t, group, code, fallback);
+    translateLabel((key, options) => String(t(key, options ?? {})), group, code, fallback);
 
   return {
     /** Generic entry point — `label("bookingState", booking.status)` */

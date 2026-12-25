@@ -15,7 +15,7 @@ interface Step {
   label: string;
   icon: any;
   state: StepState;
-  hint?: string;
+  hint?: string | undefined;
 }
 
 export function GuestJourneyTimeline({

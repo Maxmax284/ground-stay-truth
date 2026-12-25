@@ -38,7 +38,7 @@ interface GuestDocumentUploadProps {
   bookingId: string;
   showRequirement?: boolean;
   /** When set, this instance only shows + uploads documents of this type. */
-  documentType?: DocumentType;
+  documentType?: DocumentType | undefined;
   /** Override the displayed heading. */
   title?: string;
   /** Override the descriptive subline below the heading. */

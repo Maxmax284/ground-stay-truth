@@ -24,7 +24,7 @@ interface Props {
 export function PickupConversation({ pickupId, viewer, placeholder = "Write a pickup message…" }: Props) {
   const { i18n } = useTranslation();
   // Driver, guest and front desk each read the same thread in their own language.
-  const readerLanguage = (i18n.language || "en").split("-")[0];
+  const readerLanguage = (i18n.language || "en").split("-")[0]!;
   const { data: messages, isLoading } = usePickupConversation(pickupId);
   const send = useSendPickupMessage();
   const [content, setContent] = useState("");

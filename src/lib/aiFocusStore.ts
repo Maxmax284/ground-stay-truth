@@ -16,14 +16,14 @@ export interface AIFocus {
   /** Present when kind === "booking". */
   bookingId?: string;
   /** Human-readable label shown in the panel chip (e.g. guest name + unit). */
-  label?: string;
+  label?: string | undefined;
   /** Optional guest contact — enables draft handoff buttons (WhatsApp, email). */
-  guestName?: string;
+  guestName?: string | undefined;
   guestPhone?: string;
   guestEmail?: string;
   /** Present for route/page focus (kind === "route" or as ambient hint on booking focus). */
   route?: string;
-  pageKey?: string;
+  pageKey?: string | undefined;
 }
 
 /**

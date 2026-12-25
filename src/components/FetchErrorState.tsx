@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 interface FetchErrorStateProps {
   message?: string;
-  onRetry?: () => void;
+  onRetry?: (() => void) | undefined;
 }
 
 /**

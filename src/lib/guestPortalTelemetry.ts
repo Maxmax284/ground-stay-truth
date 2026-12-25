@@ -61,7 +61,7 @@ export type Severity = "info" | "warning" | "error";
 
 interface LogParams {
   event: GuestPortalEvent;
-  status?: EventStatus;
+  status?: EventStatus | undefined;
   severity?: Severity;
   bookingId?: string | null;
   component?: string;
@@ -69,7 +69,7 @@ interface LogParams {
   message?: string;
   errorCode?: string | null;
   errorMessage?: string | null;
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 /** Events that should surface as "needs attention" in Operations Monitor. */

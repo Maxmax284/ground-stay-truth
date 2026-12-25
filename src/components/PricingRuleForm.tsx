@@ -19,7 +19,7 @@ interface PricingRuleFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   rule?: PricingRule | null;
-  defaultUnitId?: string;
+  defaultUnitId?: string | undefined;
 }
 
 interface FormValues {

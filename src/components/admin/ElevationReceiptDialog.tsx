@@ -23,7 +23,7 @@ interface ElevationReceiptDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   grantId?: string | null;
-  reason?: string | null;
+  reason?: string | null | undefined;
   /** True when the window has already closed — changes the wording only. */
   closed?: boolean;
 }
@@ -103,7 +103,7 @@ export function ElevationReceiptDialog({
         {entries.length > 0 && (
           <p className="text-xs text-muted-foreground">
             {entries.length} action{entries.length === 1 ? "" : "s"} · last one{" "}
-            {formatCampShort(entries[entries.length - 1].created_at)}
+            {formatCampShort(entries[entries.length - 1]!.created_at)}
           </p>
         )}
       </DialogContent>

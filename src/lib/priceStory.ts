@@ -21,7 +21,7 @@ export type PriceStoryLineKind = "rack" | "policy" | "human" | "fee" | "total";
 export interface PriceStoryLine {
   label: string;
   /** Small print under/next to the label — "9.89%, policy", "Applied by Nikki". */
-  detail?: string;
+  detail?: string | undefined;
   /** Signed: negative for discounts, positive for surcharges/fees. */
   amount: number;
   kind: PriceStoryLineKind;
@@ -59,13 +59,13 @@ export interface PriceStory {
 }
 
 export interface AdjustmentRow {
-  id?: string;
-  label?: string | null;
+  id?: string | undefined;
+  label?: string | null | undefined;
   adjustment_type?: string | null;
   value?: number | string | null;
   value_type?: string | null;
   amount_calculated?: number | string | null;
-  status?: string | null;
+  status?: string | null | undefined;
   applied_at?: string | null;
   applied_by?: string | null;
   internal_note?: string | null;

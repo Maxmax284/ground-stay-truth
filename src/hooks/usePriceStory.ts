@@ -67,7 +67,7 @@ export function useBookingDiscountFlags(bookingIds: (string | null | undefined)[
 
 export interface PriceStoryBooking {
   id: string;
-  unit_id?: string | null;
+  unit_id?: string | null | undefined;
   check_in?: string | null;
   check_out?: string | null;
   num_guests?: number | null;

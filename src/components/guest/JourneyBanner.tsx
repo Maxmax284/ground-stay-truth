@@ -21,7 +21,7 @@ const STAGE_IMAGE: Record<JourneyStage, string> = {
 interface Props {
   stage: JourneyStage | null;
   /** Optional personal touch — first name only, never invented. */
-  guestName?: string | null;
+  guestName?: string | null | undefined;
 }
 
 /**

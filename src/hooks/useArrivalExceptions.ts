@@ -74,7 +74,7 @@ export function useDecideArrivalException() {
     }: {
       row: ArrivalExceptionRow;
       decision: ExceptionDecision;
-      note?: string;
+      note?: string | undefined;
     }) => {
       const { data: auth } = await supabase.auth.getUser();
 

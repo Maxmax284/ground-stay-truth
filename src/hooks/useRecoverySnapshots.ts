@@ -1,3 +1,4 @@
+import { rpcArg } from "@/lib/defined";
 /**
  * useRecoverySnapshots — admin-only configuration snapshots (DRS extension).
  * Snapshots capture policy_settings, pricing_rules, properties, units, user_roles
@@ -37,10 +38,10 @@ export function useRecoverySnapshots() {
   });
 
   const create = useMutation({
-    mutationFn: async (input: { label: string; notes?: string }) => {
+    mutationFn: async (input: { label: string; notes?: string | undefined }) => {
       const { data, error } = await supabase.rpc("create_recovery_snapshot", {
         _label: input.label,
-        _notes: input.notes ?? null,
+        _notes: rpcArg(input.notes ?? null),
         _kind: "manual",
       });
       if (error) throw error;

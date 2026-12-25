@@ -12,7 +12,7 @@ import type { FenrirEventType, FenrirSeverity } from "@/lib/fenrir/types";
 
 interface ActorContext {
   userId: string;
-  email?: string;
+  email?: string | undefined;
   role: AppRole | null;
 }
 

@@ -35,7 +35,7 @@ interface PingResult {
   user_id: string;
   channel: string;
   outcome: "sent" | "failed";
-  error?: string;
+  error?: string | undefined;
   sent_at: string;
 }
 

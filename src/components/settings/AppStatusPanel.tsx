@@ -15,7 +15,7 @@ type ManifestSnapshot = {
   name?: string;
   short_name?: string;
   start_url?: string;
-  id?: string;
+  id?: string | undefined;
   scope?: string;
 };
 
@@ -201,7 +201,7 @@ function Row({
 }: {
   label: string;
   value: string;
-  status?: "ok" | "warn" | "info";
+  status?: "ok" | "warn" | "info" | undefined;
 }) {
   return (
     <div className="flex items-start justify-between gap-3 rounded-md border bg-card/60 p-2.5">

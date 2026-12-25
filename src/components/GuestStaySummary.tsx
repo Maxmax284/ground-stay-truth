@@ -504,8 +504,8 @@ export function GuestStaySummary({ focusSection, onSectionFocused }: { focusSect
         const deposit = (deposits ?? []).find((d) => d.booking_id === booking.id);
         const bDocs = (guestDocs ?? []).filter((d) => d.booking_id === booking.id);
         const edge = getEdgeFlags(booking, outstanding, pickup, policies ?? undefined);
-        const stateInfo = STATE_CONFIG[booking.state] ?? STATE_CONFIG.inquiry;
-        const StateIcon = stateInfo.icon;
+        const stateInfo = STATE_CONFIG[booking.state] ?? STATE_CONFIG["inquiry"];
+        const StateIcon = stateInfo!.icon;
         const nextStep = getNextStep(booking, outstanding, edge, t);
         const nights = differenceInDays(parseISO(booking.check_out), parseISO(booking.check_in));
         const actions = deriveActions(booking, outstanding, pickup, bDocs);
@@ -526,9 +526,9 @@ export function GuestStaySummary({ focusSection, onSectionFocused }: { focusSect
                     {edge.missingUnit ? t("guestStay.unitNotAssigned") : (booking.units?.name ?? "—")}
                   </span>
                 </div>
-                <Badge className={`text-[10px] sm:text-xs shrink-0 ${stateInfo.variant}`}>
+                <Badge className={`text-[10px] sm:text-xs shrink-0 ${stateInfo!.variant}`}>
                   <StateIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3 mr-0.5 sm:mr-1" />
-                  {t(stateInfo.key)}
+                  {t(stateInfo!.key)}
                 </Badge>
               </div>
 

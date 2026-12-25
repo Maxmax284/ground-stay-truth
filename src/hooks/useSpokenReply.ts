@@ -116,14 +116,14 @@ export function useSpokenReply(onError?: (message: string) => void) {
 
       try {
         // Kick off the first segment; prefetch the next while the first plays.
-        let pending = fetchSegment(segments[0], language);
+        let pending = fetchSegment(segments[0]!, language);
         for (let i = 0; i < segments.length; i++) {
           const url = await pending;
           if (!alive()) return;
           urlsRef.current.push(url);
           pending =
             i + 1 < segments.length
-              ? fetchSegment(segments[i + 1], language)
+              ? fetchSegment(segments[i + 1]!, language)
               : Promise.resolve("");
           await playUrl(url);
           if (!alive()) return;

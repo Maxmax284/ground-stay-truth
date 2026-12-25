@@ -206,6 +206,7 @@ export function CornerTalkPanel({ onAskGlitch }: CornerTalkPanelProps) {
       return () => clearTimeout(timer);
     }
     prevKeysRef.current = currentKeys;
+    return undefined;
   }, [data?.attention]);
 
   useEffect(() => {

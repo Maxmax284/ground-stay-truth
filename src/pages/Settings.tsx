@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DashboardLayout from "@/components/DashboardLayout";
 import ProfileEditor from "@/components/ProfileEditor";
@@ -21,7 +21,7 @@ import { AssistanceSettingsCard } from "@/components/settings/AssistanceSettings
 import { CommsHealthCard } from "@/components/settings/CommsHealthCard";
 import { AlertReadinessCard } from "@/components/settings/AlertReadinessCard";
 import { CoveragePanel } from "@/components/front-desk/CoveragePanel";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { SandboxPanel } from "@/components/SandboxPanel";
 import { AIOpsPanel } from "@/components/admin/AIOpsPanel";
 import { useAuth } from "@/hooks/useAuth";

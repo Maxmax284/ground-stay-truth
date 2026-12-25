@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { getNotificationPresentation } from "@/lib/notificationPresentation";
 
 export interface ForegroundNotification {
@@ -62,7 +62,7 @@ export function ForegroundNotificationBanner() {
   // Process queue
   useEffect(() => {
     if (!current && queue.length > 0) {
-      setCurrent(queue[0]);
+      setCurrent(queue[0] ?? null);
       setQueue((q) => q.slice(1));
       setVisible(true);
       setExiting(false);

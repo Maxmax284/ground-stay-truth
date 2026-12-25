@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import DashboardLayout from "@/components/DashboardLayout";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -382,8 +382,8 @@ function SectionList({
   emptyText: string;
   variant: "arriving" | "waiting" | "staying" | "departing" | "upcoming";
   onOpen: (id: string) => void;
-  onMarkArrived?: (b: FrontDeskBooking) => void;
-  pickupByBooking?: PickupMap;
+  onMarkArrived?: ((b: FrontDeskBooking) => void) | undefined;
+  pickupByBooking?: PickupMap | undefined;
   lastMessageByBooking?: LastMsgMap;
 }) {
   if (isLoading) {
@@ -433,7 +433,7 @@ function BookingRow({
   booking: FrontDeskBooking;
   variant: "arriving" | "waiting" | "staying" | "departing" | "upcoming";
   onOpen: (id: string) => void;
-  onMarkArrived?: (b: FrontDeskBooking) => void;
+  onMarkArrived?: ((b: FrontDeskBooking) => void) | undefined;
   pickup?: { status: string | null; arrival_datetime: string | null } | null;
   lastMessage?: { content: string; created_at: string; is_read: boolean | null; from_guest: boolean } | null;
 }) {

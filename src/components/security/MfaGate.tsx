@@ -114,7 +114,7 @@ function ChallengeScreen({
       const { data, error } = await supabase.functions.invoke("mfa-manage", {
         body: { action: "use_code", code: recoveryCode },
       });
-      const message = (data as { error?: string } | null)?.error;
+      const message = (data as { error?: string | undefined } | null)?.error;
       if (error || message) {
         toast.error(message ?? "That code isn't valid or was already used.");
         return;

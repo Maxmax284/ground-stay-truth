@@ -267,7 +267,7 @@ export function isDeviceExpired(expiresAt: string | null | undefined, now: numbe
 /* -------------------------------------------------------------------------- */
 
 export interface DeviceRecord {
-  id?: string;
+  id?: string | undefined;
   status: DeviceStatus;
   expires_at?: string | null;
 }

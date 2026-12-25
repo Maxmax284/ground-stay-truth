@@ -81,7 +81,7 @@ export function useStaffPhones() {
     mutationFn: async (input: {
       phone_raw: string;
       label: string;
-      user_id?: string | null;
+      user_id?: string | null | undefined;
       channel?: string;
     }) => {
       const dup = await findDuplicate(input.phone_raw);
@@ -116,7 +116,7 @@ export function useStaffPhones() {
   });
 
   const updatePhone = useMutation({
-    mutationFn: async (input: { id: string; is_active?: boolean; label?: string }) => {
+    mutationFn: async (input: { id: string; is_active?: boolean; label?: string | undefined }) => {
       const { id, ...rest } = input;
       const { error } = await supabase.from("staff_phone_numbers").update(rest).eq("id", id);
       if (error) throw error;

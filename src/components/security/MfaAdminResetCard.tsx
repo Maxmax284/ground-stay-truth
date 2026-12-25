@@ -50,7 +50,7 @@ export function MfaAdminResetCard() {
       const { data, error } = await supabase.functions.invoke("mfa-manage", {
         body: { action: "admin_reset", userId: target, reason: reason.trim() },
       });
-      const message = (data as { error?: string } | null)?.error;
+      const message = (data as { error?: string | undefined } | null)?.error;
       if (error || message) {
         toast.error(message ?? "Could not reset MFA.");
         return;

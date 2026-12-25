@@ -5,9 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, CheckCircle2, AlertTriangle, CircleDashed, CircleOff } from "lucide-react";
 import { readinessChecks, nextSteps, FIX_LINKS, type Readiness, type CheckState } from "@/lib/commsReadiness";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
-const ICON: Record<CheckState, JSX.Element> = {
+const ICON: Record<CheckState, React.JSX.Element> = {
   ok: <CheckCircle2 className="h-4 w-4 text-success shrink-0" aria-hidden />,
   missing: <AlertTriangle className="h-4 w-4 text-destructive shrink-0" aria-hidden />,
   warn: <AlertTriangle className="h-4 w-4 text-warning shrink-0" aria-hidden />,
@@ -58,7 +58,7 @@ export function AlertReadinessCard() {
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <Badge variant="outline" className="text-[10px]">{WORD[c.state]}</Badge>
                   {(c.state === "missing" || c.state === "warn") && FIX_LINKS[c.id] && (
-                    <Link to={FIX_LINKS[c.id].to} className="text-[11px] underline text-primary">{FIX_LINKS[c.id].label} →</Link>
+                    <Link to={FIX_LINKS[c.id]!.to} className="text-[11px] underline text-primary">{FIX_LINKS[c.id]!.label} →</Link>
                   )}
                 </div>
               </li>

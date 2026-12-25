@@ -114,7 +114,7 @@ export function TodaysPickupsWidget({ onClickBooking }: Props) {
             : null;
 
           const ft = flightMap?.[p.id];
-          const flightStatus = ft ? FLIGHT_STATUS_CONFIG[ft.flight_status] ?? FLIGHT_STATUS_CONFIG.unknown : null;
+          const flightStatus = ft ? FLIGHT_STATUS_CONFIG[ft.flight_status] ?? FLIGHT_STATUS_CONFIG["unknown"] : null;
           const isChecking = checkingId === p.id;
 
           return (

@@ -58,7 +58,7 @@ export interface FenrirEventDetails {
   source_platform: "groundstay";
   actor_role: FenrirRole;
   actor_id: string;
-  actor_email?: string;
+  actor_email?: string | undefined;
   property_id?: string;
   location_id?: string;
   // Dynamic detail fields
@@ -71,7 +71,7 @@ export interface FenrirEvent {
   severity: FenrirSeverity;
   source_ip?: string;
   hostname?: string;
-  user_email?: string;
+  user_email?: string | undefined;
   confidence_score: number;
   details: FenrirEventDetails;
   timestamp?: string;
@@ -86,9 +86,9 @@ export type FenrirCommand =
 
 export interface FenrirCommandPayload {
   command: FenrirCommand;
-  reason?: string;
+  reason?: string | undefined;
   issued_by?: string;
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 export interface FenrirCommandResponse {

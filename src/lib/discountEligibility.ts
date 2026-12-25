@@ -21,7 +21,7 @@ const PAID_STATUSES = new Set([
 
 export function getDiscountEligibility(
   bookingState: string | null | undefined,
-  payments: Array<{ status?: string | null }> | null | undefined,
+  payments: Array<{ status?: string | null | undefined }> | null | undefined,
 ): DiscountEligibility {
   if (bookingState && TERMINAL_STATES.has(bookingState)) {
     return {

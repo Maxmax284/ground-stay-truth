@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function GuestNameEditor({ guestId, bookingId, name, account = false }: {
-  guestId?: string | null; bookingId?: string; name: string; account?: boolean;
+  guestId?: string | null | undefined; bookingId?: string; name: string; account?: boolean;
 }) {
   const { role } = useAuth();
   const { t } = useTranslation();

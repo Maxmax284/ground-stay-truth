@@ -13,9 +13,9 @@ interface Result {
   from?: string;
   to?: string;
   message_id?: string | null;
-  error?: string;
-  status?: number;
-  note?: string;
+  error?: string | undefined;
+  status?: number | undefined;
+  note?: string | undefined;
 }
 
 /**

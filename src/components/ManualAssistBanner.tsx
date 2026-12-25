@@ -45,7 +45,7 @@ interface Props {
   pickupId: string;
   assistMode: AssistMode;
   assistReason: string | null;
-  guestName?: string | null;
+  guestName?: string | null | undefined;
   /** Callback when "Contact Guest" is tapped */
   onContactGuest?: () => void;
   /** Compact mode for widget views */

@@ -12,7 +12,7 @@ import { toast } from "sonner";
  * The paper welcome binder, one card, in the binder's order. Read-only:
  * staff edit it in Settings → Welcome sheet. Empty sections are hidden.
  */
-export function WelcomeSheetCard({ unitId }: { unitId?: string }) {
+export function WelcomeSheetCard({ unitId }: { unitId?: string | undefined }) {
   const { t } = useTranslation();
   const { data: policies } = usePolicySettings();
   const { data: ess } = useStayEssentials(unitId);

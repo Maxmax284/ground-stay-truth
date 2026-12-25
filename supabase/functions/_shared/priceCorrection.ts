@@ -13,7 +13,7 @@
 
 export type CorrectionPayment = {
   amount: number | string | null;
-  status?: string | null;
+  status?: string | null | undefined;
   payment_type?: string | null;
   refund_amount?: number | string | null;
 };

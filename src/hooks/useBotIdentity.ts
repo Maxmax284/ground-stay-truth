@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export type BotIdentity = {
-  telegram: { configured: boolean; username: string | null; error?: string };
+  telegram: { configured: boolean; username: string | null; error?: string | undefined };
   whatsapp: { configured: boolean; number: string | null };
 };
 

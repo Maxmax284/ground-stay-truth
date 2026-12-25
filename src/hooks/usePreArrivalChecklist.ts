@@ -21,7 +21,7 @@ export interface ChecklistItemDef {
   /** Item type determines UI treatment */
   type?: "toggle" | "input" | "info";
   /** Optional external link for the guest to complete this step */
-  link?: { url: string; label: string };
+  link?: { url: string; label: string } | undefined;
 }
 
 const TRAVEL_INFO: readonly ChecklistItemDef[] = [

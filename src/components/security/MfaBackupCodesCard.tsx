@@ -38,7 +38,7 @@ export function MfaBackupCodesCard() {
       const { data, error } = await supabase.functions.invoke("mfa-manage", {
         body: { action: "generate" },
       });
-      const message = (data as { error?: string } | null)?.error;
+      const message = (data as { error?: string | undefined } | null)?.error;
       if (error || message) {
         toast.error(message ?? "Could not generate recovery codes.");
         return;

@@ -50,7 +50,7 @@ const UNCERTAINTY_PATTERNS = [
 function parseSection(text: string, header: string): string | null {
   const re = new RegExp(`^\\s*${header}\\s*:\\s*([\\s\\S]*?)(?=^\\s*(?:QUICK ANSWER|WHAT I FOUND|SUGGESTED NEXT STEP|DRAFT MESSAGE|MISSING|SOURCES)\\s*:|\\Z)`, "im");
   const m = text.match(re);
-  return m ? m[1].trim() : null;
+  return m ? m[1]!.trim() : null;
 }
 
 export function useAIAssistant() {

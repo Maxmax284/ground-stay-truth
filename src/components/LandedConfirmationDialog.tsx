@@ -33,7 +33,7 @@ interface Props {
   flightAirport: "bkk" | "samui" | null;
   /** Airport inferred from booking arrival_details */
   bookingAirport: "bkk" | "samui" | null;
-  guestName?: string | null;
+  guestName?: string | null | undefined;
   flightNumber?: string | null;
   /** The international flight number for context */
   internationalFlightNumber?: string | null;

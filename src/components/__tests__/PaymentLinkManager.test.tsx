@@ -29,7 +29,7 @@ it("selecting balance does not send until the separate fee confirmation is accep
   fireEvent.click(screen.getByRole("button", { name: "Generate Link (copy manually)" }));
   fireEvent.click(screen.getByRole("button", { name: "Confirm & send balance link" }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-  const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+  const body = JSON.parse(fetchMock.mock.calls[0]![1].body);
   expect(body.collect).toBe("balance");
   expect(body.fee_acknowledged).toBe(true);
   expect(body.regenerate).toBe(false);

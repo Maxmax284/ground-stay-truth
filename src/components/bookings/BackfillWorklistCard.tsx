@@ -39,7 +39,7 @@ function campToday(): string {
 
 type Row = BackfillCandidate & { raw: any };
 
-export function BackfillWorklistCard({ onOpenBooking }: { onOpenBooking?: (id: string) => void }) {
+export function BackfillWorklistCard({ onOpenBooking }: { onOpenBooking?: ((id: string) => void) | undefined }) {
   const today = campToday();
   const [payBooking, setPayBooking] = useState<Row | null>(null);
   const markArrived = useMarkArrived();
@@ -180,7 +180,7 @@ export function BackfillWorklistCard({ onOpenBooking }: { onOpenBooking?: (id: s
       </Card>
 
       <QuickOfflinePaymentDialog
-        booking={payBooking ? { id: payBooking.id, total_price: payBooking.total_price, pay_on_arrival: payBooking.pay_on_arrival } : null}
+        booking={payBooking ? { id: payBooking.id, total_price: payBooking.total_price ?? null, pay_on_arrival: payBooking.pay_on_arrival ?? null } : null}
         paid={payBooking?.paid ?? 0}
         onClose={() => { setPayBooking(null); refetch(); }}
       />

@@ -8,7 +8,7 @@ export const SOURCES_CHECKED_LABEL = "October 8, 2026";
 
 export interface ContactRecord {
   label: string;
-  numbers: { display: string; tel: string; note?: string }[];
+  numbers: { display: string; tel: string; note?: string | undefined }[];
   area?: string;
   priority?: boolean;
   sources: string[];

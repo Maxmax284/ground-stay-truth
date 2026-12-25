@@ -25,7 +25,7 @@ interface Props {
   currentTotal: number;
   originalTotal?: number | null;
   hasUnpaidLink?: boolean;
-  policies?: any[];
+  policies?: any[] | undefined;
 }
 
 export function ApplyDiscountDialog({ open, onOpenChange, bookingId, currentTotal, originalTotal, hasUnpaidLink, policies }: Props) {

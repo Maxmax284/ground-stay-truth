@@ -30,7 +30,7 @@ const LOCATION_LABELS: Record<string, string> = {
 };
 
 interface Props {
-  locations?: string[];
+  locations?: string[] | undefined;
   initialEntryId?: string;
 }
 

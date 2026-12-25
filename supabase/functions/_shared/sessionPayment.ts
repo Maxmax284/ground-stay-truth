@@ -131,7 +131,7 @@ export async function settlePaidSession(
     provider_transaction_id: opts.transactionId,
     provider_session_id: opts.sessionId,
   };
-  if (opts.receiptUrl) paid.receipt_url = opts.receiptUrl;
+  if (opts.receiptUrl) paid["receipt_url"] = opts.receiptUrl;
 
   if (plan.action === "update") {
     const { data, error } = await client.from("payments").update(paid)

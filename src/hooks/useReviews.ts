@@ -38,12 +38,12 @@ export interface AuditLogEntry {
 export function maskDisplayName(name: string | null): string {
   if (!name) return "Guest";
   const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0];
-  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
+  if (parts.length === 1) return parts[0]!;
+  return `${parts[0]} ${parts[parts.length - 1]![0]}.`;
 }
 
 /** Check if a booking is within the review time window (24h–90d after checkout) */
-export function getReviewTimeGate(checkOut: string): { canReview: boolean; reason?: string; reviewStartDate?: Date } {
+export function getReviewTimeGate(checkOut: string): { canReview: boolean; reason?: string | undefined; reviewStartDate?: Date } {
   const checkout = new Date(checkOut);
   const now = new Date();
   const reviewStart = new Date(checkout.getTime() + 24 * 60 * 60 * 1000);
@@ -138,8 +138,8 @@ async function insertAuditLog(entry: {
   review_id: string;
   action: string;
   performed_by: string;
-  reason?: string;
-  metadata?: Record<string, any>;
+  reason?: string | undefined;
+  metadata?: Record<string, any> | undefined;
 }) {
   await supabase.from("review_audit_log" as any).insert({
     review_id: entry.review_id,
@@ -161,10 +161,10 @@ export function useSubmitReview() {
       title: string;
       body: string;
       guest_display_name: string | null;
-      stay_check_in?: string;
-      stay_check_out?: string;
-      stay_unit_name?: string;
-      stay_nights?: number;
+      stay_check_in?: string | undefined;
+      stay_check_out?: string | undefined;
+      stay_unit_name?: string | undefined;
+      stay_nights?: number | undefined;
     }) => {
       const { error } = await supabase.from("reviews" as any).insert(review as any);
       if (error) throw error;
@@ -204,7 +204,7 @@ export function useSubmitReview() {
 export function useApproveReview() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, reviewedBy, reviewSnapshot }: { id: string; reviewedBy: string; reviewSnapshot?: Record<string, any> }) => {
+    mutationFn: async ({ id, reviewedBy, reviewSnapshot }: { id: string; reviewedBy: string; reviewSnapshot?: Record<string, any> | undefined }) => {
       const { error } = await supabase
         .from("reviews" as any)
         .update({ status: "approved", reviewed_by: reviewedBy, reviewed_at: new Date().toISOString() } as any)
@@ -228,7 +228,7 @@ export function useApproveReview() {
 export function useRejectReview() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, reviewedBy, adminNote, reviewSnapshot }: { id: string; reviewedBy: string; adminNote: string; reviewSnapshot?: Record<string, any> }) => {
+    mutationFn: async ({ id, reviewedBy, adminNote, reviewSnapshot }: { id: string; reviewedBy: string; adminNote: string; reviewSnapshot?: Record<string, any> | undefined }) => {
       const { error } = await supabase
         .from("reviews" as any)
         .update({ status: "rejected", reviewed_by: reviewedBy, reviewed_at: new Date().toISOString(), admin_note: adminNote } as any)
@@ -303,7 +303,7 @@ export function useRespondToReview() {
 export function useDeleteReview() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, performedBy, reviewSnapshot }: { id: string; performedBy: string; reviewSnapshot?: Record<string, any> }) => {
+    mutationFn: async ({ id, performedBy, reviewSnapshot }: { id: string; performedBy: string; reviewSnapshot?: Record<string, any> | undefined }) => {
       await insertAuditLog({
         review_id: id,
         action: "deleted",

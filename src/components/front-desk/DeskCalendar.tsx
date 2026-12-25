@@ -29,7 +29,7 @@ type DeskEvent = {
   bookingId: string | null;
   unitId: string | null;
   label: string;
-  sub?: string;
+  sub?: string | undefined;
 };
 
 const KIND_ICON: Record<EventKind, typeof LogIn> = {
@@ -83,7 +83,7 @@ export function DeskCalendar({
   departing: FrontDeskBooking[];
   arriving: FrontDeskBooking[];
   upcoming: FrontDeskBooking[];
-  pickupByBooking?: Map<string, { status: string | null; arrival_datetime: string | null }>;
+  pickupByBooking?: Map<string, { status: string | null; arrival_datetime: string | null }> | undefined;
   shifts?: DeskShift[];
   onOpen: (bookingId: string) => void;
 }) {

@@ -29,7 +29,7 @@ import { AlertTriangle, CalendarPlus, Plane, CheckCircle2, XCircle, RefreshCw, L
 interface GuestBookingRequestFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultUnitId?: string;
+  defaultUnitId?: string | undefined;
 }
 
 interface FormValues {
@@ -233,15 +233,15 @@ export function GuestBookingRequestForm({ open, onOpenChange, defaultUnitId }: G
 
 
     const arrivalDetails: Record<string, any> = {};
-    if (data.arrival_flight) arrivalDetails.flight_info = data.arrival_flight;
-    if (data.connecting_flight) arrivalDetails.connecting_flight = data.connecting_flight;
+    if (data.arrival_flight) arrivalDetails["flight_info"] = data.arrival_flight;
+    if (data.connecting_flight) arrivalDetails["connecting_flight"] = data.connecting_flight;
     if (data.arrival_datetime) {
-      arrivalDetails.arrival_datetime = fromCampInputValue(data.arrival_datetime);
-      arrivalDetails.arrival_time = data.arrival_datetime.slice(11, 16);
+      arrivalDetails["arrival_datetime"] = fromCampInputValue(data.arrival_datetime);
+      arrivalDetails["arrival_time"] = data.arrival_datetime.slice(11, 16);
     }
-    arrivalDetails.flight_pending = !!data.flights_not_booked;
-    if (data.emergency_contact) arrivalDetails.emergency_contact = data.emergency_contact;
-    if (data.airport_pickup) arrivalDetails.airport_pickup = true;
+    arrivalDetails["flight_pending"] = !!data.flights_not_booked;
+    if (data.emergency_contact) arrivalDetails["emergency_contact"] = data.emergency_contact;
+    if (data.airport_pickup) arrivalDetails["airport_pickup"] = true;
 
     try {
       // Atomic re-pick at submit time. The advisory `assignResult` read by
@@ -663,7 +663,7 @@ function GuestTypeSelect({ value, onChange }: { value: string; onChange: (v: str
   useEffect(() => {
     if (!value && guestTypes.length > 0) {
       const defaultMode = modes.includes("long_stay") ? "long_stay" : "high_turnover";
-      onChange(DEFAULT_GUEST_TYPE[defaultMode] ?? guestTypes[0].value);
+      onChange(DEFAULT_GUEST_TYPE[defaultMode] ?? guestTypes[0]!.value);
     }
   }, [value, guestTypes, modes, onChange]);
 

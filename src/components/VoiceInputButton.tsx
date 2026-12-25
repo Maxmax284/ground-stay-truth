@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 
 interface VoiceInputButtonProps {
-  language?: string;
+  language?: string | undefined;
   disabled?: boolean;
   onTranscript: (text: string) => void;
 }

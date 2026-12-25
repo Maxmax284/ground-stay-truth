@@ -80,7 +80,7 @@ export function useOpsUnlock() {
         refresh();
         return true;
       } catch (e) {
-        const err = e as Error & { code?: string };
+        const err = e as Error & { code?: string | undefined };
         if (err.code === "wrong_code") setAttemptError("wrong_code");
         else if (err.code === "locked_out") setAttemptError("locked_out");
         else setAttemptError(err.message || "failed");

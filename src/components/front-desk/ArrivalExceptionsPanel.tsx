@@ -152,7 +152,7 @@ export function ArrivalExceptionsPanel({ onOpen }: { onOpen: (bookingId: string)
   return (
     <div className="space-y-3">
       {grouped.map(([bookingId, list]) => {
-        const b = list[0].bookings;
+        const b = list[0]!.bookings;
         const guestName = resolveGuestDisplayName({
           manual_guest_name: b?.manual_guest_name ?? null,
           profiles: b?.profiles ? { full_name: b.profiles.full_name, email: null } : null,

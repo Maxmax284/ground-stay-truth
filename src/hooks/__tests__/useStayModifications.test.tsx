@@ -14,6 +14,6 @@ it("Modify Stay never requests payment even if a legacy caller asks to send", as
     await result.current.mutateAsync({ action: "commit", bookingId: "synthetic-booking", segments: [{ key: "leg", unit_id: "synthetic-room", starts_on: "2026-12-01", ends_on: "2026-12-03" }], requestPayment: true });
   });
   expect(fetchMock).toHaveBeenCalledTimes(1);
-  expect(JSON.parse(fetchMock.mock.calls[0][1].body).request_payment).toBe(false);
+  expect(JSON.parse(fetchMock.mock.calls[0]![1].body).request_payment).toBe(false);
   await waitFor(() => expect(result.current.data?.new_total).toBe(11200));
 });

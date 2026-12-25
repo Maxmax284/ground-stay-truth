@@ -18,7 +18,8 @@ export const SUPPORTED_LANGUAGES = [
 
 export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number]["code"];
 
-const savedLang = localStorage.getItem("gs-language") || "en";
+// The server has no saved language; the browser reads the guest's last choice.
+const savedLang = typeof window !== "undefined" ? localStorage.getItem("gs-language") || "en" : "en";
 
 i18n.use(initReactI18next).init({
   resources: { en: { translation: en } },

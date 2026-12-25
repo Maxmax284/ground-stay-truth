@@ -70,10 +70,10 @@ export function FlightForecastWidget({ onClickBooking }: Props) {
   const flights = isFallbackMode ? fallbackFlights : trafficFlights;
   const isLoading = trafficLoading || (trafficEmpty && fallbackLoading);
 
-  const arrivals = (flights ?? []).filter(f => f.direction === "arrival");
-  const departures = (flights ?? []).filter(f => f.direction === "departure");
-  const linkedFlights = (flights ?? []).filter(f => f.linked_pickup_id);
-  const delayedFlights = (flights ?? []).filter(f => f.delay_minutes > 0);
+  const arrivals = (flights ?? []).filter((f: any) => f.direction === "arrival");
+  const departures = (flights ?? []).filter((f: any) => f.direction === "departure");
+  const linkedFlights = (flights ?? []).filter((f: any) => f.linked_pickup_id);
+  const delayedFlights = (flights ?? []).filter((f: any) => f.delay_minutes > 0);
 
   return (
     <Card className="border-primary/20">
@@ -199,7 +199,7 @@ function FlightRow({ flight, direction }: { flight: AirportTrafficFlight; direct
   const eta = etaStr ? new Date(etaStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : null;
 
   const isLinked = !!flight.linked_pickup_id;
-  const statusColor = STATUS_COLORS[flight.flight_status] ?? STATUS_COLORS.unknown;
+  const statusColor = STATUS_COLORS[flight.flight_status] ?? STATUS_COLORS["unknown"];
   const statusEmoji = STATUS_EMOJI[flight.flight_status] ?? "—";
 
   const routeLabel = direction === "arrival"

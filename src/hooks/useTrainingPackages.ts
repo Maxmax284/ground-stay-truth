@@ -18,7 +18,7 @@ export function useTrainingPackages() {
 export function useCreateTrainingPackage() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (pkg: { name: string; description?: string; duration_days: number; price: number }) => {
+    mutationFn: async (pkg: { name: string; description?: string | undefined; duration_days: number; price: number }) => {
       const { data, error } = await supabase.from("training_packages").insert(pkg).select().single();
       if (error) throw error;
       return data;
@@ -30,7 +30,7 @@ export function useCreateTrainingPackage() {
 export function useUpdateTrainingPackage() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; name?: string; description?: string; duration_days?: number; price?: number; is_active?: boolean }) => {
+    mutationFn: async ({ id, ...updates }: { id: string; name?: string; description?: string | undefined; duration_days?: number; price?: number; is_active?: boolean }) => {
       const { data, error } = await supabase.from("training_packages").update(updates).eq("id", id).select().single();
       if (error) throw error;
       return data;
@@ -58,7 +58,7 @@ export function useBookingTrainingLinks(bookingId: string | null | undefined) {
 export function useLinkBookingTraining() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (link: { booking_id: string; package_id: string; trainer_name?: string; start_date?: string; notes?: string }) => {
+    mutationFn: async (link: { booking_id: string; package_id: string; trainer_name?: string | undefined; start_date?: string | undefined; notes?: string | undefined }) => {
       const { data, error } = await supabase.from("booking_training_links").insert(link).select().single();
       if (error) throw error;
       return data;

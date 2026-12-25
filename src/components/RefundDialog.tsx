@@ -29,7 +29,7 @@ interface RefundDialogProps {
     payment_type: string;
     refund_amount?: number | null;
   } | null;
-  policies?: any[];
+  policies?: any[] | undefined;
   onConfirm: (paymentId: string, refundAmount: number, reason: string) => Promise<void>;
   isPending: boolean;
 }

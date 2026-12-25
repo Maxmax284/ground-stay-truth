@@ -5,7 +5,7 @@
  * arrival. Read-only: chasing is always a human action via Status / chat.
  */
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow, format, parseISO } from "date-fns";
@@ -98,7 +98,7 @@ function useChaseSignals(bookings: FrontDeskBooking[]) {
       const bouncedEmails = new Set<string>();
       for (const res of responses.slice(0, emailChunks.length)) {
         for (const row of (res.data ?? []) as Array<Record<string, any>>) {
-          if (row.recipient_email) bouncedEmails.add(String(row.recipient_email).toLowerCase());
+          if (row["recipient_email"]) bouncedEmails.add(String(row["recipient_email"]).toLowerCase());
         }
       }
       for (const [bookingId, email] of emailByBooking) {
@@ -110,10 +110,10 @@ function useChaseSignals(bookings: FrontDeskBooking[]) {
       const seen = new Set<string>();
       for (const res of responses.slice(emailChunks.length)) {
         for (const row of (res.data ?? []) as Array<Record<string, any>>) {
-          if (!row.booking_id || seen.has(row.booking_id) || !result[row.booking_id]) continue;
-          seen.add(row.booking_id);
-          if (row.sender_id && row.sender_id === guestByBooking.get(row.booking_id)) {
-            result[row.booking_id].replyNeeded = true;
+          if (!row["booking_id"] || seen.has(row["booking_id"]) || !result[row["booking_id"]]) continue;
+          seen.add(row["booking_id"]);
+          if (row["sender_id"] && row["sender_id"] === guestByBooking.get(row["booking_id"])) {
+            result[row["booking_id"]]!.replyNeeded = true;
           }
         }
       }

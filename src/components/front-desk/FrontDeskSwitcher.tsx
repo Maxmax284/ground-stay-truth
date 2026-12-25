@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useSearchParams, Navigate, useLocation } from "react-router-dom";
+import { useSearchParams, Navigate, useLocation } from "@/lib/router-compat";
 import { UserCheck, ClipboardCheck, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 

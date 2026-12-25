@@ -45,7 +45,7 @@ const ARRIVAL_ICONS: Record<string, typeof Plane> = {
 
 interface Props {
   bookingId: string;
-  guestName?: string | null;
+  guestName?: string | null | undefined;
 }
 
 export function GuestPickupCard({ bookingId, guestName }: Props) {
@@ -56,7 +56,7 @@ export function GuestPickupCard({ bookingId, guestName }: Props) {
   if (pickup.status === "cancelled") return null;
 
   const arrival = normalizeArrival({ ...pickup, driver_id: pickup.driver_id ?? null, confirmed_at: pickup.confirmed_at ?? null });
-  const config = STATUS_CONFIG[pickup.status] ?? STATUS_CONFIG.requested;
+  const config = STATUS_CONFIG[pickup.status] ?? STATUS_CONFIG["requested"];
   const driver = pickup.drivers;
 
   // Compute travel state from centralized utility
@@ -131,7 +131,7 @@ export function GuestPickupCard({ bookingId, guestName }: Props) {
               {arrival.arrivalType === "flight" ? "Airport Pickup" : `${arrivalLabel} Pickup`}
             </span>
           </div>
-          <Badge className={config.color}>{config.label}</Badge>
+          <Badge className={config!.color}>{config!.label}</Badge>
         </div>
 
         {/* Route display: international → domestic (flights only) */}

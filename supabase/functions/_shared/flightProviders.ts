@@ -98,39 +98,39 @@ function minutesBetween(a?: string | null, b?: string | null): number {
 
 export function normalizeAeroApi(flight: Record<string, any>, fallbackNumber: string): NormalizedFlight | null {
   if (!flight) return null;
-  const origin = flight.origin ?? {};
-  const destination = flight.destination ?? {};
-  const marketed = clean(flight.ident_iata) ?? clean(flight.ident) ?? clean(fallbackNumber);
+  const origin = flight["origin"] ?? {};
+  const destination = flight["destination"] ?? {};
+  const marketed = clean(flight["ident_iata"]) ?? clean(flight["ident"]) ?? clean(fallbackNumber);
   // AeroAPI reports the OPERATING flight on the record itself; codeshares are listed.
-  const operating = clean(flight.operator_iata ? `${flight.operator_iata}${String(flight.flight_number ?? "")}` : null)
+  const operating = clean(flight["operator_iata"] ? `${flight["operator_iata"]}${String(flight["flight_number"] ?? "")}` : null)
     ?? marketed;
 
-  const scheduledIn = flight.scheduled_in ?? null;
-  const estimatedIn = flight.estimated_in ?? null;
-  const actualIn = flight.actual_in ?? flight.actual_on ?? null;
+  const scheduledIn = flight["scheduled_in"] ?? null;
+  const estimatedIn = flight["estimated_in"] ?? null;
+  const actualIn = flight["actual_in"] ?? flight["actual_on"] ?? null;
 
   return {
     provider: "aeroapi",
     marketed_flight_number: marketed,
     operating_flight_number: operating,
-    marketed_carrier: flight.operator_name ?? null,
-    operating_carrier: flight.operator_name ?? null,
-    airline_name: flight.operator_name ?? null,
+    marketed_carrier: flight["operator_name"] ?? null,
+    operating_carrier: flight["operator_name"] ?? null,
+    airline_name: flight["operator_name"] ?? null,
     departure_iata: clean(origin.code_iata) ?? clean(origin.code),
     arrival_iata: clean(destination.code_iata) ?? clean(destination.code),
     departure_airport: origin.name ?? null,
     arrival_airport: destination.name ?? null,
     departure_timezone: origin.timezone ?? null,
     arrival_timezone: destination.timezone ?? null,
-    scheduled_departure: flight.scheduled_out ?? null,
-    estimated_departure: flight.estimated_out ?? null,
-    actual_departure: flight.actual_out ?? flight.actual_off ?? null,
+    scheduled_departure: flight["scheduled_out"] ?? null,
+    estimated_departure: flight["estimated_out"] ?? null,
+    actual_departure: flight["actual_out"] ?? flight["actual_off"] ?? null,
     scheduled_arrival: scheduledIn,
     estimated_arrival: estimatedIn,
     actual_arrival: actualIn,
-    flight_status: mapAeroStatus(flight.status, flight.cancelled, flight.diverted),
-    delay_minutes: Number(flight.arrival_delay ?? 0) > 0
-      ? Math.round(Number(flight.arrival_delay) / 60)
+    flight_status: mapAeroStatus(flight["status"], flight["cancelled"], flight["diverted"]),
+    delay_minutes: Number(flight["arrival_delay"] ?? 0) > 0
+      ? Math.round(Number(flight["arrival_delay"]) / 60)
       : minutesBetween(actualIn ?? estimatedIn, scheduledIn),
     terminal: destination.terminal ?? null,
     gate: destination.gate ?? null,
@@ -140,32 +140,32 @@ export function normalizeAeroApi(flight: Record<string, any>, fallbackNumber: st
 
 export function normalizeAviationStack(row: Record<string, any>, fallbackNumber: string): NormalizedFlight | null {
   if (!row) return null;
-  const codeshared = row.flight?.codeshared ?? null;
-  const marketed = clean(row.flight?.iata) ?? clean(fallbackNumber);
+  const codeshared = row["flight"]?.codeshared ?? null;
+  const marketed = clean(row["flight"]?.iata) ?? clean(fallbackNumber);
   const operating = clean(codeshared?.flight_iata) ?? marketed;
   return {
     provider: "aviationstack",
     marketed_flight_number: marketed,
     operating_flight_number: operating,
-    marketed_carrier: row.airline?.name ?? null,
-    operating_carrier: codeshared?.airline_name ?? row.airline?.name ?? null,
-    airline_name: row.airline?.name ?? null,
-    departure_iata: clean(row.departure?.iata),
-    arrival_iata: clean(row.arrival?.iata),
-    departure_airport: row.departure?.airport ?? null,
-    arrival_airport: row.arrival?.airport ?? null,
-    departure_timezone: row.departure?.timezone ?? null,
-    arrival_timezone: row.arrival?.timezone ?? null,
-    scheduled_departure: row.departure?.scheduled ?? null,
-    estimated_departure: row.departure?.estimated ?? null,
-    actual_departure: row.departure?.actual ?? null,
-    scheduled_arrival: row.arrival?.scheduled ?? null,
-    estimated_arrival: row.arrival?.estimated ?? null,
-    actual_arrival: row.arrival?.actual ?? null,
-    flight_status: AVIATIONSTACK_STATUS[String(row.flight_status ?? "").toLowerCase()] ?? "unknown",
-    delay_minutes: Number(row.arrival?.delay ?? 0) || 0,
-    terminal: row.arrival?.terminal ?? null,
-    gate: row.arrival?.gate ?? null,
+    marketed_carrier: row["airline"]?.name ?? null,
+    operating_carrier: codeshared?.airline_name ?? row["airline"]?.name ?? null,
+    airline_name: row["airline"]?.name ?? null,
+    departure_iata: clean(row["departure"]?.iata),
+    arrival_iata: clean(row["arrival"]?.iata),
+    departure_airport: row["departure"]?.airport ?? null,
+    arrival_airport: row["arrival"]?.airport ?? null,
+    departure_timezone: row["departure"]?.timezone ?? null,
+    arrival_timezone: row["arrival"]?.timezone ?? null,
+    scheduled_departure: row["departure"]?.scheduled ?? null,
+    estimated_departure: row["departure"]?.estimated ?? null,
+    actual_departure: row["departure"]?.actual ?? null,
+    scheduled_arrival: row["arrival"]?.scheduled ?? null,
+    estimated_arrival: row["arrival"]?.estimated ?? null,
+    actual_arrival: row["arrival"]?.actual ?? null,
+    flight_status: AVIATIONSTACK_STATUS[String(row["flight_status"] ?? "").toLowerCase()] ?? "unknown",
+    delay_minutes: Number(row["arrival"]?.delay ?? 0) || 0,
+    terminal: row["arrival"]?.terminal ?? null,
+    gate: row["arrival"]?.gate ?? null,
     raw_response: row,
   };
 }

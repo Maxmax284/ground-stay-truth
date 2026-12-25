@@ -76,7 +76,7 @@ export function buildFlightKey(input: FlightKeyInput): string | null {
 }
 
 export interface FlightFact {
-  id?: string;
+  id?: string | undefined;
   flight_key: string;
   flight_date: string;
   marketed_flight_number: string | null;
@@ -144,7 +144,7 @@ export interface JourneyLeg {
   source: FactSource | string;
   confidence: string;
   flight_fact_id?: string | null;
-  notes?: string | null;
+  notes?: string | null | undefined;
 }
 
 /** Ordered legs, and the one that actually drives the pickup. */
@@ -176,15 +176,15 @@ export function assessConnections(legs: JourneyLeg[], facts: Record<string, Flig
   for (let i = 0; i < ordered.length - 1; i += 1) {
     const inbound = ordered[i];
     const onward = ordered[i + 1];
-    const fact = inbound.flight_fact_id ? facts[inbound.flight_fact_id] : undefined;
+    const fact = inbound!.flight_fact_id ? facts[inbound!.flight_fact_id] : undefined;
     const inboundArrival =
-      fact?.actual_arrival ?? fact?.estimated_arrival ?? fact?.scheduled_arrival ?? inbound.scheduled_arrival;
-    const onwardDeparture = onward.scheduled_departure;
+      fact?.actual_arrival ?? fact?.estimated_arrival ?? fact?.scheduled_arrival ?? inbound!.scheduled_arrival;
+    const onwardDeparture = onward!.scheduled_departure;
 
     if (!inboundArrival || !onwardDeparture) {
       risks.push({
-        fromLegOrder: inbound.leg_order,
-        toLegOrder: onward.leg_order,
+        fromLegOrder: inbound!.leg_order,
+        toLegOrder: onward!.leg_order,
         minutesBetween: null,
         level: "unknown",
         message: "Times for one of these legs are missing — connection can't be checked yet.",
@@ -193,7 +193,7 @@ export function assessConnections(legs: JourneyLeg[], facts: Record<string, Flig
     }
 
     const minutes = Math.round((new Date(onwardDeparture).getTime() - new Date(inboundArrival).getTime()) / 60000);
-    const isDomesticHandoff = onward.leg_type === "ferry" || onward.leg_type === "bus";
+    const isDomesticHandoff = onward!.leg_type === "ferry" || onward!.leg_type === "bus";
     const tightThreshold = isDomesticHandoff ? 120 : 90;
 
     let level: ConnectionRisk["level"] = "comfortable";
@@ -206,7 +206,7 @@ export function assessConnections(legs: JourneyLeg[], facts: Record<string, Flig
       message = `Only ${minutes} minutes between legs — may not make it.`;
     }
 
-    risks.push({ fromLegOrder: inbound.leg_order, toLegOrder: onward.leg_order, minutesBetween: minutes, level, message });
+    risks.push({ fromLegOrder: inbound!.leg_order, toLegOrder: onward!.leg_order, minutesBetween: minutes, level, message });
   }
 
   return risks;
@@ -670,7 +670,7 @@ export function buildArrivalSituation(input: ArrivalSituationInput): ArrivalSitu
       guest: guestView,
       front_desk: {
         headline: `${GUEST_STEP_LABEL[guestStep]} · ${arrivalPlace}`,
-        detail: exceptions.length ? exceptions[0] : driverLine,
+        detail: exceptions.length ? exceptions[0]! : driverLine,
         action: deskAction,
         severity: exceptions.length ? "warning" : "info",
       },

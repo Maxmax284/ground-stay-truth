@@ -1,3 +1,4 @@
+import { rpcArg } from "@/lib/defined";
 /**
  * MaintenanceBlockManageDialog
  * ---------------------------------------------------------------------------
@@ -29,7 +30,7 @@ import { useDeleteMaintenanceBlock, type MaintenanceBlock } from "@/hooks/useMai
 
 interface Props {
   block: MaintenanceBlock | null;
-  unitName?: string;
+  unitName?: string | undefined;
   canManage: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -52,7 +53,7 @@ export function MaintenanceBlockManageDialog({ block, unitName, canManage, onOpe
           ? "maintenance_block.resolved"
           : "maintenance_block.removed",
         _severity: "info",
-        _actor_id: user?.id ?? null,
+        _actor_id: rpcArg(user?.id ?? null),
         _reason: note.trim() || (mode === "resolved"
           ? "Maintenance completed — room returned to availability"
           : "Maintenance block removed by staff"),

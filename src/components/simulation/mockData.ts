@@ -109,7 +109,7 @@ export interface SimulationData {
 function daysFromNow(offset: number): string {
   const d = new Date();
   d.setDate(d.getDate() + offset);
-  return d.toISOString().split("T")[0];
+  return d.toISOString().split("T")[0]!;
 }
 
 export function generateMockData(): SimulationData {

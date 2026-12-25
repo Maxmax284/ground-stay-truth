@@ -43,7 +43,7 @@ export const SAMUI_LOCATIONS: ArrivalLocation[] = [
 export function getDefaultLocation(arrivalType: ArrivalType): ArrivalLocation {
   return (
     SAMUI_LOCATIONS.find((l) => l.defaultFor === arrivalType) ??
-    SAMUI_LOCATIONS[SAMUI_LOCATIONS.length - 1]
+    SAMUI_LOCATIONS[SAMUI_LOCATIONS.length - 1]!
   );
 }
 
@@ -184,7 +184,7 @@ export function normalizeArrival(pickup: {
   arrival_confidence?: string;
   transport_intent?: string;
   pickup_enabled?: boolean;
-  status?: string;
+  status?: string | undefined;
   driver_id?: string | null;
   confirmed_at?: string | null;
 }): NormalizedArrival {

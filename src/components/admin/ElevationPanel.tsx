@@ -134,7 +134,7 @@ export function ElevationPanel() {
                 max={ELEVATION_MAX_MINUTES}
                 step={5}
                 value={[minutes]}
-                onValueChange={(v) => setMinutes(v[0])}
+                onValueChange={(v) => setMinutes(v[0]!)}
                 aria-label={`Elevation window in minutes: ${minutes}`}
               />
             </div>

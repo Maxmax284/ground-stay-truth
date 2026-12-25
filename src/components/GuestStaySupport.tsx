@@ -158,14 +158,14 @@ function MaintenanceSection({ bookingId, unitId, t }: { bookingId: string; unitI
       {(requests ?? []).length > 0 ? (
         <div className="space-y-2">
           {requests!.map((req) => {
-            const style = STATUS_STYLES[req.status] ?? STATUS_STYLES.open;
+            const style = STATUS_STYLES[req.status] ?? STATUS_STYLES["open"];
             return (
               <Card key={req.id} className="p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1 flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="text-xs">{t(`staySupport.categories.${req.category}`)}</Badge>
-                      <Badge className={`text-xs ${style.className}`}>{t(`staySupport.statuses.${req.status}`)}</Badge>
+                      <Badge className={`text-xs ${style!.className}`}>{t(`staySupport.statuses.${req.status}`)}</Badge>
                     </div>
                     <p className="text-sm text-foreground">{req.description}</p>
                     {req.status === "resolved" && req.resolution_note && (
@@ -262,12 +262,12 @@ function LaundrySection({ bookingId, unitId, t }: { bookingId: string; unitId: s
       {(requests ?? []).length > 0 ? (
         <div className="space-y-2">
           {requests!.map((req) => {
-            const style = STATUS_STYLES[req.status] ?? STATUS_STYLES.received;
+            const style = STATUS_STYLES[req.status] ?? STATUS_STYLES["received"];
             return (
               <Card key={req.id} className="p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="space-y-1">
-                    <Badge className={`text-xs ${style.className}`}>{t(`staySupport.statuses.${req.status}`)}</Badge>
+                    <Badge className={`text-xs ${style!.className}`}>{t(`staySupport.statuses.${req.status}`)}</Badge>
                     {req.bag_count && <span className="text-xs text-muted-foreground ml-2">{req.bag_count} {t("staySupport.bags")}</span>}
                   </div>
                 </div>

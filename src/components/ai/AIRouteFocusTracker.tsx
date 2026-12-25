@@ -4,7 +4,7 @@
  * overrides an explicit booking focus.
  */
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { setAIRouteFocus } from "@/lib/aiFocusStore";
 
 const ROUTE_TO_PAGE_KEY: Record<string, string> = {

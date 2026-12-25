@@ -41,7 +41,7 @@ export function useAIPanelMode() {
   const cycleMode = useCallback(() => {
     setModeState((prev) => {
       const idx = AI_PANEL_MODES.indexOf(prev);
-      return AI_PANEL_MODES[(idx + 1) % AI_PANEL_MODES.length];
+      return AI_PANEL_MODES[(idx + 1) % AI_PANEL_MODES.length]!;
     });
   }, []);
 

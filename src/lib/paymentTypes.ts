@@ -66,9 +66,9 @@ export interface ProvenanceBadge {
 }
 
 export function getPaymentProvenance(p: {
-  provider?: string | null;
-  method?: string | null;
-  status?: string | null;
+  provider?: string | null | undefined;
+  method?: string | null | undefined;
+  status?: string | null | undefined;
   provider_session_id?: string | null;
 }): ProvenanceBadge {
   const provider = (p.provider || "").toLowerCase();
@@ -169,7 +169,7 @@ type PaymentRow = {
   status: string;
   payment_type?: string | null;
   refund_amount?: number | null;
-  provider?: string | null;
+  provider?: string | null | undefined;
 };
 
 function sumReceived(rows: PaymentRow[], type: string): number {

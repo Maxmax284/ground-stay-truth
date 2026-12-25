@@ -31,7 +31,7 @@ export interface BookingDateRange {
 export interface MoveConflict {
   kind: "booking" | "maintenance" | "unit_inactive";
   message: string;
-  detail?: string;
+  detail?: string | undefined;
   /** When the blocker is another booking, its id — enables a room swap. */
   blockingBookingId?: string;
 }
@@ -82,7 +82,7 @@ interface ConflictSources {
     unit_id: string;
     start_date: string;
     end_date: string;
-    reason?: string | null;
+    reason?: string | null | undefined;
   }>;
 }
 
@@ -145,7 +145,7 @@ export interface RoomMoveCheck {
   ok: boolean;
   dates?: BookingDateRange;
   conflict?: MoveConflict;
-  error?: string;
+  error?: string | undefined;
 }
 
 /**
@@ -224,8 +224,8 @@ export interface RoomMoveInput {
   fromUnitName?: string | null;
   toUnitId: string;
   toUnitName?: string | null;
-  guestName?: string | null;
-  reason?: string | null;
+  guestName?: string | null | undefined;
+  reason?: string | null | undefined;
   source: "calendar_drag_move" | "room_shuffle";
 }
 
@@ -278,7 +278,7 @@ export async function applyRoomMove(input: RoomMoveInput): Promise<BookingDateRa
 export interface RoomSwapInput {
   bookingId: string;
   otherBookingId: string;
-  reason?: string | null;
+  reason?: string | null | undefined;
 }
 
 /**

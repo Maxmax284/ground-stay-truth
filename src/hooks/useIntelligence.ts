@@ -33,8 +33,8 @@ export interface IntelligenceEntry {
 
 interface UseIntelligenceOptions {
   type?: IntelligenceType;
-  locations?: string[];
-  status?: IntelligenceStatus;
+  locations?: string[] | undefined;
+  status?: IntelligenceStatus | undefined;
 }
 
 export function useIntelligence(options: UseIntelligenceOptions = {}) {
@@ -79,7 +79,7 @@ export function useIntelligenceMutations() {
   const queryClient = useQueryClient();
 
   const upsert = useMutation({
-    mutationFn: async (entry: Partial<IntelligenceEntry> & { id?: string }) => {
+    mutationFn: async (entry: Partial<IntelligenceEntry> & { id?: string | undefined }) => {
       if (entry.id) {
         const { data, error } = await supabase
           .from("intelligence_entries")

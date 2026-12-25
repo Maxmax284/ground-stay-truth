@@ -96,8 +96,8 @@ async function logSupportAction(params: {
   request_id: string;
   action: string;
   from_status?: string;
-  to_status?: string;
-  note?: string;
+  to_status?: string | undefined;
+  note?: string | undefined;
   change_type?: string;
 }) {
   const { data: { user } } = await supabase.auth.getUser();
@@ -175,7 +175,7 @@ export function useUpdateMaintenanceStatus() {
       booking_id: string;
       from_status: string;
       to_status: string;
-      resolution_note?: string;
+      resolution_note?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const updatePayload: any = { status: params.to_status };
@@ -241,7 +241,7 @@ export function useOverrideMaintenanceStatus() {
       current_status: string;
       target_status: string;
       reason: string;
-      resolution_note?: string;
+      resolution_note?: string | undefined;
     }) => {
       if (!params.reason.trim()) throw new Error("Override reason is required");
 

@@ -45,7 +45,7 @@ describe("retried checkout lands on the ledger", () => {
 });
 
 // Minimal fake of the query builder: every chain resolves to the given result.
-function fakeClient(rows: SessionPaymentRow[], writeError: { message: string; code?: string } | null) {
+function fakeClient(rows: SessionPaymentRow[], writeError: { message: string; code?: string | undefined } | null) {
   const writes: Array<{ op: string; values: Record<string, unknown> }> = [];
   const chain = (result: unknown) => {
     const c: any = { eq: () => c, neq: () => c, select: () => c, single: () => c, then: (ok: any) => Promise.resolve(result).then(ok) };

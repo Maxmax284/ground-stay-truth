@@ -71,7 +71,7 @@ export interface ExtractResult {
   enriched: number;
   conflicts: number;
   needs_onward?: boolean;
-  reason?: string;
+  reason?: string | undefined;
 }
 
 /**

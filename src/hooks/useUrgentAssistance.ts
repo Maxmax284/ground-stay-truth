@@ -94,7 +94,7 @@ export function useOpenUrgentRequests() {
 export function useUrgentRequestAction() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (p: { id: string; action: "acknowledge" | "addressed" | "resolve" | "spam" | "note"; note?: string }) => {
+    mutationFn: async (p: { id: string; action: "acknowledge" | "addressed" | "resolve" | "spam" | "note"; note?: string | undefined }) => {
       const { error } = await supabase.rpc("urgent_request_action" as any, { _id: p.id, _action: p.action, _note: p.note ?? null });
       if (error) throw error;
     },

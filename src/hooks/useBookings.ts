@@ -25,10 +25,10 @@ export type BookingWithJoins = Booking & {
 
 // ── Bookings list (with unit name join) ──
 export function useBookings(filters?: {
-  state?: BookingState | null;
-  unitId?: string | null;
-  dateFrom?: string | null;
-  dateTo?: string | null;
+  state?: BookingState | null | undefined;
+  unitId?: string | null | undefined;
+  dateFrom?: string | null | undefined;
+  dateTo?: string | null | undefined;
 }) {
   const { activePropertyId } = useProperty();
   return useQuery({
@@ -342,10 +342,10 @@ export function useCreatePayment() {
       booking_id: string;
       amount: number;
       method: string;
-      notes?: string;
-      source_channel?: string;
+      notes?: string | undefined;
+      source_channel?: string | undefined;
       payment_type?: string;
-      description?: string;
+      description?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { source_channel, payment_type, description } = payment;

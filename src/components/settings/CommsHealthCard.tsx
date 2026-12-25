@@ -79,7 +79,7 @@ export function CommsHealthCard() {
 }
 
 function Stat({ icon, label, value, detail, note }: {
-  icon: React.ReactNode; label: string; value: number; detail?: Record<string, number>; note?: string;
+  icon: React.ReactNode; label: string; value: number; detail?: Record<string, number> | undefined; note?: string | undefined;
 }) {
   return (
     <div className="rounded-md border border-border p-3 space-y-1">

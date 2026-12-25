@@ -21,7 +21,7 @@ import { useBotIdentity } from "@/hooks/useBotIdentity";
 export interface CampCommunicationCardProps {
   /** The stay this conversation belongs to. Null hides the portal chat. */
   bookingId: string | null;
-  guestName?: string | null;
+  guestName?: string | null | undefined;
   /** Booking reference shown in the WhatsApp greeting so staff know who wrote. */
   bookingReference?: string | null;
 }

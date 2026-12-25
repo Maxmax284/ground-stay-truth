@@ -1,3 +1,4 @@
+import { rpcArg } from "@/lib/defined";
 /**
  * useAdminElevation — BUSINESS-CRITICAL
  * -----------------------------------------------------------------------------
@@ -132,7 +133,7 @@ export function useElevationGrants() {
   const grant = useMutation({
     mutationFn: async (args: { subjectUserId?: string | null; reason: string; minutes?: number }) => {
       const { data, error } = await supabase.rpc("grant_admin_elevation", {
-        _subject_user_id: args.subjectUserId ?? user?.id ?? null,
+        _subject_user_id: rpcArg(args.subjectUserId ?? user?.id ?? null),
         _reason: args.reason,
         _minutes: Math.min(args.minutes ?? ELEVATION_DEFAULT_MINUTES, ELEVATION_MAX_MINUTES),
       });

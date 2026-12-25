@@ -89,7 +89,7 @@ export interface ModifyStayRequest {
   segments: DraftSegment[];
   kind?: ModificationKind;
   reasonCode?: string;
-  notes?: string;
+  notes?: string | undefined;
   pricingBefore?: number;
   pricingAfter?: number;
   waivedAmount?: number;
@@ -97,15 +97,15 @@ export interface ModifyStayRequest {
   force?: boolean;
   quote?: unknown;
   /** Stored booking total at the time of the change, for drift reporting. */
-  onRecordTotal?: number;
+  onRecordTotal?: number | undefined;
   /** "preserve" keeps the stored total and adds only the clean change delta. */
   pricingMode?: "preserve" | "full_reprice";
-  changeDelta?: number;
+  changeDelta?: number | undefined;
 }
 
 export interface ModifyStayResponse {
   ok?: boolean;
-  error?: string;
+  error?: string | undefined;
   message?: string;
   conflicts?: ModifyStayConflict[];
   modification?: StayModification;
@@ -117,7 +117,7 @@ export interface ModifyStayResponse {
   final_amount?: number;
   payment_link?: { url?: string; amount?: number; email_sent?: boolean } | null;
   payment_link_error?: string | null;
-  status?: number;
+  status?: number | undefined;
 }
 
 export function useModifyStay() {

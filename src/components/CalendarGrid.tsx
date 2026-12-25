@@ -36,12 +36,12 @@ interface CalendarGridProps {
   paymentSummaries?: PaymentSummary[];
   canDragDrop?: boolean;
   onBookingDragEnd?: (result: DragResult) => void;
-  onApplyDiscount?: (booking: BookingWithJoins) => void;
+  onApplyDiscount?: ((booking: BookingWithJoins) => void) | undefined;
   onMaintenanceClick?: (block: MaintenanceBlock) => void;
   /** Batch discount flags so every bar shows the Price Story emblem for one query. */
   priceFlags?: Record<string, DiscountFlag>;
   /** Policy rows for the badge's long-stay hint — pass the ones the page already loaded. */
-  policies?: PolicySetting[] | any[] | null;
+  policies?: PolicySetting[] | any[] | null | undefined;
 }
 
 function getPaymentStatus(booking: BookingWithJoins, totalPaid: number): "unpaid" | "deposit" | "fully_paid" {

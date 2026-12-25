@@ -10,7 +10,7 @@ interface WebhookStatus {
   configured: boolean;
   url?: string | null;
   active?: boolean | null;
-  error?: string;
+  error?: string | undefined;
 }
 
 export function LineWebhookControl() {

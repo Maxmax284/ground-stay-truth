@@ -97,10 +97,10 @@ export function useReports(monthOffset = 0) {
   // Derive net revenue per unit (gross - refunds) using actual payment data when available
   const paymentsByBooking = new Map<string, { gross: number; refunds: number }>();
   (payments.data ?? []).forEach((p) => {
-    const entry = paymentsByBooking.get(p.booking_id) ?? { gross: 0, refunds: 0 };
+    const entry = paymentsByBooking.get(p.booking_id!) ?? { gross: 0, refunds: 0 };
     entry.gross += Number(p.amount);
     entry.refunds += Number(p.refund_amount ?? 0);
-    paymentsByBooking.set(p.booking_id, entry);
+    paymentsByBooking.set(p.booking_id!, entry);
   });
 
   const revenueByUnit = (units.data ?? []).map((unit) => {

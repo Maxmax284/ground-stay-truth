@@ -6,8 +6,8 @@ export interface GuestDisplaySource {
   manual_guest_name?: string | null;
   manual_guest_email?: string | null;
   manual_guest_phone?: string | null;
-  profiles?: { full_name?: string | null; email?: string | null } | null;
-  guest?: { full_name?: string | null; email?: string | null } | null;
+  profiles?: { full_name?: string | null; email?: string | null | undefined } | null;
+  guest?: { full_name?: string | null; email?: string | null | undefined } | null;
 }
 
 export function resolveGuestDisplayName(booking?: GuestDisplaySource | null): string {

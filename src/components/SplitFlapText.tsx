@@ -15,7 +15,7 @@ function prefersReducedMotion() {
  */
 export function SplitFlapText({ text, className = "" }: { text: string; className?: string }) {
   const [tick, setTick] = useState(() => (prefersReducedMotion() ? Infinity : 0));
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (prefersReducedMotion()) { setTick(Infinity); return; }

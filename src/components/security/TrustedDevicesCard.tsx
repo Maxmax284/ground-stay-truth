@@ -67,7 +67,7 @@ function DeviceRow({
   const [name, setName] = useState(device.label);
   const status = deviceDisplayStatus(device);
   const Icon = TYPE_ICON[device.device_type] ?? Globe;
-  const style = STATUS_STYLE[status] ?? STATUS_STYLE.pending;
+  const style = STATUS_STYLE[status] ?? STATUS_STYLE["pending"];
 
   const confirmRevoke = () => {
     if (isCurrent) {
@@ -131,8 +131,8 @@ function DeviceRow({
             </p>
           </div>
         </div>
-        <Badge variant="outline" className={`text-xs ${style.className}`}>
-          {style.label}
+        <Badge variant="outline" className={`text-xs ${style!.className}`}>
+          {style!.label}
         </Badge>
       </div>
 

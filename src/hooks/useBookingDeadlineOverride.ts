@@ -23,7 +23,7 @@ export function useOverrideBookingDeadline() {
       /** Hours from now; null clears the override back to policy timing. */
       hours: number | null;
       reason: string;
-      state?: string;
+      state?: string | undefined;
     }) => {
       const { data: auth } = await supabase.auth.getUser();
       const userId = auth.user?.id ?? null;

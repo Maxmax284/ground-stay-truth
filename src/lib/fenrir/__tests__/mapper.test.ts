@@ -58,11 +58,11 @@ describe("FENRIR_EVENT_MAP", () => {
 describe("scrubDetails", () => {
   it("hashes actor_email into actor_email_hash", async () => {
     const out = await scrubDetails({ actor_email: "Test@Example.com" });
-    expect(out.actor_email).toBeUndefined();
-    expect(typeof out.actor_email_hash).toBe("string");
+    expect(out["actor_email"]).toBeUndefined();
+    expect(typeof out["actor_email_hash"]).toBe("string");
     // stable hash: sha256("test@example.com")
-    expect(out.actor_email_hash).toBe(await sha256Hex("test@example.com"));
-    expect(out.actor_email_hash).toHaveLength(64);
+    expect(out["actor_email_hash"]).toBe(await sha256Hex("test@example.com"));
+    expect(out["actor_email_hash"]).toHaveLength(64);
   });
 
   it("strips raw email / phone / passport / message / content fields", async () => {
@@ -104,8 +104,8 @@ describe("scrubDetails", () => {
 
   it("converts amount into amount_bucket and drops raw amount", async () => {
     const out = await scrubDetails({ amount: 4200 });
-    expect(out.amount).toBeUndefined();
-    expect(out.amount_bucket).toBe("1k-10k");
+    expect(out["amount"]).toBeUndefined();
+    expect(out["amount_bucket"]).toBe("1k-10k");
   });
 
   it("keeps benign identifiers (booking_id, target_user_id, provider)", async () => {
@@ -114,9 +114,9 @@ describe("scrubDetails", () => {
       target_user_id: "u-2",
       provider: "stripe",
     });
-    expect(out.booking_id).toBe("b-1");
-    expect(out.target_user_id).toBe("u-2");
-    expect(out.provider).toBe("stripe");
+    expect(out["booking_id"]).toBe("b-1");
+    expect(out["target_user_id"]).toBe("u-2");
+    expect(out["provider"]).toBe("stripe");
   });
 });
 

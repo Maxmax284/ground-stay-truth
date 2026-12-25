@@ -49,7 +49,7 @@ export type ModifyReasonCode = (typeof MODIFY_REASON_CODES)[number]["code"];
 export interface DraftSegment {
   /** Local row key — not the DB id for newly added legs. */
   key: string;
-  id?: string | null;
+  id?: string | null | undefined;
   unit_id: string;
   starts_on: string;
   ends_on: string;
@@ -65,7 +65,7 @@ export interface SegmentQuote {
   /** Room charge for this leg, cleaning fee excluded. */
   amount: number;
   summary: PricingSummary | null;
-  error?: string;
+  error?: string | undefined;
 }
 
 export interface StayQuote {
@@ -243,7 +243,7 @@ export function validateDraft(segments: DraftSegment[]): string[] {
     for (let j = i + 1; j < segments.length; j++) {
       const a = segments[i];
       const b = segments[j];
-      if (a.unit_id && a.unit_id === b.unit_id && rangesOverlap(a.starts_on, a.ends_on, b.starts_on, b.ends_on)) {
+      if (a!.unit_id && a!.unit_id === b!.unit_id && rangesOverlap(a!.starts_on, a!.ends_on, b!.starts_on, b!.ends_on)) {
         errors.push(`Legs ${i + 1} and ${j + 1} book the same room on overlapping nights.`);
       }
     }

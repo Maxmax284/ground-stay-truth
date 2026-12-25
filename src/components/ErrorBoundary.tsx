@@ -2,7 +2,7 @@ import React from "react";
 
 interface State {
   hasError: boolean;
-  error?: Error;
+  error?: Error | undefined;
 }
 
 interface Props {
@@ -10,18 +10,18 @@ interface Props {
   /** Render a contained panel instead of a full-screen takeover. */
   inline?: boolean;
   /** Human name of the section, shown in the inline fallback. */
-  label?: string;
+  label?: string | undefined;
 }
 
 export class ErrorBoundary extends React.Component<Props, State> {
 
-  state: State = { hasError: false };
+  override state: State = { hasError: false };
 
   static getDerivedStateFromError(error: Error): State {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
+  override componentDidCatch(error: Error, info: React.ErrorInfo) {
     // eslint-disable-next-line no-console
     console.error("[ErrorBoundary]", error, info);
   }
@@ -30,7 +30,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
     window.location.reload();
   };
 
-  render() {
+  override render() {
     if (!this.state.hasError) return this.props.children;
 
     // Inline mode: one broken panel must never blank out the whole page.

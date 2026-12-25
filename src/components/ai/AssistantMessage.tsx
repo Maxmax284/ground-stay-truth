@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -73,7 +73,7 @@ function parseResponse(content: string): ParsedResponse {
   let match: RegExpExecArray | null;
   const matches: { header: string; index: number; end: number }[] = [];
   while ((match = regex.exec(content)) !== null) {
-    matches.push({ header: match[1].toUpperCase(), index: match.index, end: match.index + match[0].length });
+    matches.push({ header: match[1]!.toUpperCase(), index: match.index, end: match.index + match[0].length });
   }
 
   const firstHeaderIdx = matches[0]?.index ?? content.length;
@@ -83,8 +83,8 @@ function parseResponse(content: string): ParsedResponse {
   for (let i = 0; i < matches.length; i++) {
     const m = matches[i];
     const next = matches[i + 1];
-    const body = content.slice(m.end, next ? next.index : content.length).trim();
-    parts.push({ header: m.header, body, start: m.index });
+    const body = content.slice(m!.end, next ? next.index : content.length).trim();
+    parts.push({ header: m!.header, body, start: m!.index });
   }
 
   for (const p of parts) {
@@ -131,7 +131,7 @@ function MD({ children }: { children: string }) {
   );
 }
 
-function CopyButton({ text, label = "Copy", size = "xs" }: { text: string; label?: string; size?: "xs" | "sm" }) {
+function CopyButton({ text, label = "Copy", size = "xs" }: { text: string; label?: string | undefined; size?: "xs" | "sm" }) {
   const [copied, setCopied] = useState(false);
   const onClick = async () => {
     try {

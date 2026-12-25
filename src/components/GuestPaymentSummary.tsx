@@ -21,7 +21,7 @@ import {
 interface GuestPaymentSummaryProps {
   bookingId: string;
   totalPrice: number | null;
-  policies?: any[];
+  policies?: any[] | undefined;
   /** Stay dates — lets the decimal helper confirm a long-stay discount before explaining anything. */
   booking?: { check_in?: string | null; check_out?: string | null } | null;
 }

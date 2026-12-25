@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@/lib/router-compat";
 
 /**
  * Watches for `?ai_focus=<key>` in the URL after navigation from an AI source chip.

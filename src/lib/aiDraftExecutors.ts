@@ -35,9 +35,9 @@ const ALLOWED_KEYS = new Set([
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface HousekeepingPatch {
-  status?: HousekeepingStatus;
+  status?: HousekeepingStatus | undefined;
   assigned_to?: string | null;
-  notes?: string;
+  notes?: string | undefined;
   due_by?: string;
   completed_at?: string | null;
 }
@@ -68,7 +68,7 @@ export function planDraftExecution(draft: Pick<AIDraft, "action_type" | "payload
     return { ok: false, reason: `Unrecognised details (${unknown.join(", ")}) — apply this one by hand.` };
   }
 
-  const taskId = payload.task_id;
+  const taskId = payload["task_id"];
   if (typeof taskId !== "string" || !UUID_RE.test(taskId)) {
     return { ok: false, reason: "No housekeeping task id in the draft." };
   }
@@ -76,8 +76,8 @@ export function planDraftExecution(draft: Pick<AIDraft, "action_type" | "payload
   const patch: HousekeepingPatch = {};
   const parts: string[] = [];
 
-  if (payload.status !== undefined) {
-    const status = payload.status;
+  if (payload["status"] !== undefined) {
+    const status = payload["status"];
     if (typeof status !== "string" || !(HOUSEKEEPING_STATUSES as readonly string[]).includes(status)) {
       return { ok: false, reason: "Unknown task status." };
     }
@@ -86,8 +86,8 @@ export function planDraftExecution(draft: Pick<AIDraft, "action_type" | "payload
     parts.push(`status → ${status}`);
   }
 
-  if (payload.assigned_to !== undefined) {
-    const assignee = payload.assigned_to;
+  if (payload["assigned_to"] !== undefined) {
+    const assignee = payload["assigned_to"];
     if (assignee === null) {
       patch.assigned_to = null;
       parts.push("unassign");
@@ -99,8 +99,8 @@ export function planDraftExecution(draft: Pick<AIDraft, "action_type" | "payload
     }
   }
 
-  if (payload.notes !== undefined) {
-    const notes = payload.notes;
+  if (payload["notes"] !== undefined) {
+    const notes = payload["notes"];
     if (typeof notes !== "string" || notes.length > 1000) {
       return { ok: false, reason: "Note is missing or too long." };
     }
@@ -108,8 +108,8 @@ export function planDraftExecution(draft: Pick<AIDraft, "action_type" | "payload
     parts.push("update notes");
   }
 
-  if (payload.due_by !== undefined) {
-    const dueBy = payload.due_by;
+  if (payload["due_by"] !== undefined) {
+    const dueBy = payload["due_by"];
     if (typeof dueBy !== "string" || Number.isNaN(Date.parse(dueBy))) {
       return { ok: false, reason: "Due time is not a valid date." };
     }

@@ -7,7 +7,7 @@ import { GuestPaymentButton } from "@/components/GuestPaymentButton";
 import { toast } from "sonner";
 
 interface GuestDepositSectionProps {
-  policies?: any[];
+  policies?: any[] | undefined;
   depositAmount: number | null;
   bookingId: string;
 }

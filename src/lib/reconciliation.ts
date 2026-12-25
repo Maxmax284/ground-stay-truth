@@ -16,8 +16,8 @@ export type ReconPayment = {
   status: string;
   refund_amount?: number | null;
   payment_type?: string | null;
-  method?: string | null;
-  provider?: string | null;
+  method?: string | null | undefined;
+  provider?: string | null | undefined;
   has_provider_session?: boolean | null;
   created_at?: string | null;
 };

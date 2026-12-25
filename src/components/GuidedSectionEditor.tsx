@@ -35,10 +35,10 @@ interface Props {
   context: string;
   onUpdate: (title: string, content: string) => void;
   onRemove: () => void;
-  onMoveUp?: () => void;
-  onMoveDown?: () => void;
+  onMoveUp?: (() => void) | undefined;
+  onMoveDown?: (() => void) | undefined;
   totalSections: number;
-  forceExpanded?: boolean;
+  forceExpanded?: boolean | undefined;
   propertyId?: string | null;
 }
 

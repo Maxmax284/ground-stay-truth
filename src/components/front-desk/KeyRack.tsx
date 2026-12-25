@@ -49,7 +49,7 @@ export function KeyRack({
   tasks: TodayTask[];
   onOpen: (bookingId: string) => void;
   /** Booking ids with an unread guest message (pigeonhole note). */
-  notes?: Set<string>;
+  notes?: Set<string> | undefined;
 }) {
   const { data: units } = useUnits();
   // Pull-from-cubby: the slip slides out toward you before the booking opens.

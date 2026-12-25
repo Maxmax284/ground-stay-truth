@@ -83,7 +83,7 @@ export function FrictionRadarPanel() {
   );
 }
 
-function Metric({ icon, title, value, prev, hint }: { icon: React.ReactNode; title: string; value: number; prev?: number; hint: string }) {
+function Metric({ icon, title, value, prev, hint }: { icon: React.ReactNode; title: string; value: number; prev?: number | undefined; hint: string }) {
   const diff = prev === undefined ? 0 : value - prev;
   const Trend = diff > 0 ? TrendingUp : diff < 0 ? TrendingDown : Minus;
   return (

@@ -67,24 +67,24 @@ export function useBookingReadiness(bookings: Array<{ id: string; guest_id?: str
           data: Array<Record<string, any>> | null;
         }>;
 
-        for (const row of portal.data ?? []) {
-          if (row.booking_id && result[row.booking_id]) result[row.booking_id].openedPortal = true;
+        for (const row of portal!.data ?? []) {
+          if (row["booking_id"] && result[row["booking_id"]]) result[row["booking_id"]]!.openedPortal = true;
         }
-        for (const row of payments.data ?? []) {
-          if (row.booking_id && result[row.booking_id]) result[row.booking_id].paid = true;
+        for (const row of payments!.data ?? []) {
+          if (row["booking_id"] && result[row["booking_id"]]) result[row["booking_id"]]!.paid = true;
         }
-        for (const row of pickups.data ?? []) {
-          if (row.booking_id && result[row.booking_id] && row.flight_number) {
-            result[row.booking_id].flightAdded = true;
+        for (const row of pickups!.data ?? []) {
+          if (row["booking_id"] && result[row["booking_id"]] && row["flight_number"]) {
+            result[row["booking_id"]]!.flightAdded = true;
           }
         }
-        for (const row of docs.data ?? []) {
-          if (row.booking_id && result[row.booking_id]) result[row.booking_id].idUploaded = true;
+        for (const row of docs!.data ?? []) {
+          if (row["booking_id"] && result[row["booking_id"]]) result[row["booking_id"]]!.idUploaded = true;
         }
-        for (const row of messages.data ?? []) {
+        for (const row of messages!.data ?? []) {
           // Only guest-sent messages count — staff replies don't signal guest engagement.
-          if (row.booking_id && result[row.booking_id] && row.sender_id && row.sender_id === guestByBooking.get(row.booking_id)) {
-            result[row.booking_id].messaged = true;
+          if (row["booking_id"] && result[row["booking_id"]] && row["sender_id"] && row["sender_id"] === guestByBooking.get(row["booking_id"])) {
+            result[row["booking_id"]]!.messaged = true;
           }
         }
       }

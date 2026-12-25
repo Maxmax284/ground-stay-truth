@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import DashboardLayout from "@/components/DashboardLayout";
 import { GuestPortalHealth } from "@/components/monitoring/GuestPortalHealth";
@@ -45,7 +45,7 @@ interface Alert {
   health: Health;
   category: Category;
   title: string;          // plain English
-  detail?: string;        // optional plain-English context
+  detail?: string | undefined;        // optional plain-English context
   bookingId?: string | null;
   when: string;           // ISO
   suggestedAction: string;
@@ -182,13 +182,13 @@ function buildAlerts(d: Awaited<ReturnType<typeof fetchMonitoring>>): Alert[] {
   }
   for (const { latest: e, count } of groups.values()) {
     const cat = (e.failure_category || "unknown") as string;
-    const meta = categoryToMessage[cat] || categoryToMessage.unknown;
+    const meta = categoryToMessage[cat] || categoryToMessage["unknown"];
     const suffix = count > 1 ? ` (${count} identical failures)` : "";
     out.push({
       id: `email-${e.id}`,
-      health: meta.severity,
+      health: meta!.severity,
       category: "email",
-      title: `${meta.title}${suffix}`,
+      title: `${meta!.title}${suffix}`,
       detail: [
         `Template: ${e.template_key}`,
         `Recipient: ${e.recipient_email}`,
@@ -198,7 +198,7 @@ function buildAlerts(d: Awaited<ReturnType<typeof fetchMonitoring>>): Alert[] {
       ].filter(Boolean).join(" · "),
       bookingId: e.booking_id,
       when: e.sent_at,
-      suggestedAction: meta.action,
+      suggestedAction: meta!.action,
       technical: {
         status: e.status,
         template: e.template_key,

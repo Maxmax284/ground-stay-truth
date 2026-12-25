@@ -46,10 +46,10 @@ export function useCreateSecurityDeposit() {
 export function useUpdateSecurityDeposit() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, booking_id, ...updates }: { id: string; booking_id: string; status?: string; amount_deducted?: number; deduction_reason?: string; notes?: string; inspected_by?: string; released_by?: string }) => {
+    mutationFn: async ({ id, booking_id, ...updates }: { id: string; booking_id: string; status?: string | undefined; amount_deducted?: number; deduction_reason?: string | undefined; notes?: string | undefined; inspected_by?: string | undefined; released_by?: string | undefined }) => {
       const payload: Record<string, any> = { ...updates };
-      if (updates.status === "inspected") payload.inspected_at = new Date().toISOString();
-      if (updates.status === "released" || updates.status === "deducted") payload.released_at = new Date().toISOString();
+      if (updates.status === "inspected") payload["inspected_at"] = new Date().toISOString();
+      if (updates.status === "released" || updates.status === "deducted") payload["released_at"] = new Date().toISOString();
       const { data, error } = await supabase
         .from("security_deposits")
         .update(payload)

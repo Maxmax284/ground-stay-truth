@@ -58,7 +58,7 @@ class PermanentFetchError extends Error {
  */
 async function fetchBlobWithRetry(
   url: string,
-  opts: { attempts?: number; signal?: AbortSignal; onAttempt?: (attempt: number) => void } = {},
+  opts: { attempts?: number; signal?: AbortSignal | undefined; onAttempt?: ((attempt: number) => void) | undefined } = {},
 ): Promise<Blob> {
   const attempts = opts.attempts ?? 3;
   let lastErr: unknown;
@@ -66,7 +66,7 @@ async function fetchBlobWithRetry(
     if (opts.signal?.aborted) throw new DOMException("Aborted", "AbortError");
     try {
       opts.onAttempt?.(i + 1);
-      const res = await fetch(url, { cache: "no-store", signal: opts.signal });
+      const res = await fetch(url, { cache: "no-store", ...(opts.signal ? { signal: opts.signal } : {}) });
       if (!res.ok) {
         if (res.status >= 400 && res.status < 500) throw new PermanentFetchError(res.status);
         throw new Error(`HTTP ${res.status}`);
@@ -124,7 +124,7 @@ export type ZipProgress = {
   /** Retry pass number (0 = first run). */
   pass: number;
   /** Zip build percentage while `phase === "zipping"`. */
-  zipPercent?: number;
+  zipPercent?: number | undefined;
 };
 
 export type ZipResult = {
@@ -145,7 +145,7 @@ export async function downloadAssetsAsZip(
   assets: DownloadableAsset[],
   zipName: string,
   onProgress?: (p: ZipProgress) => void,
-  opts: { signal?: AbortSignal; pass?: number } = {},
+  opts: { signal?: AbortSignal | undefined; pass?: number } = {},
 ): Promise<ZipResult> {
   const zip = new JSZip();
   const used = new Set<string>();

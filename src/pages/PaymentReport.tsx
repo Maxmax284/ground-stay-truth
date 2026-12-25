@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -63,7 +63,7 @@ const Callout = ({
   title,
   children,
 }: {
-  tone?: "info" | "warn" | "ok";
+  tone?: "info" | "warn" | "ok" | undefined;
   title: string;
   children: React.ReactNode;
 }) => {
@@ -107,7 +107,7 @@ const MockPanel = ({
 );
 
 /* Flow node */
-const FlowStep = ({ n, label, sub }: { n: number; label: string; sub?: string }) => (
+const FlowStep = ({ n, label, sub }: { n: number; label: string; sub?: string | undefined }) => (
   <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
     <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
       {n}

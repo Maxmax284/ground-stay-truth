@@ -22,7 +22,7 @@ import { Plane, RefreshCcw, Clock, Loader2, PlaneLanding, Pencil, Save, X, Info 
 
 interface Props {
   bookingId: string;
-  guestName?: string | null;
+  guestName?: string | null | undefined;
 }
 
 /**
@@ -94,7 +94,7 @@ export function GuestFlightTracker({ bookingId, guestName }: Props) {
 
   const finalFlight = pickup.flight_number;
   const statusKey = tracking?.flight_status ?? "unknown";
-  const statusCfg = FLIGHT_STATUS_CONFIG[statusKey] ?? FLIGHT_STATUS_CONFIG.unknown;
+  const statusCfg = FLIGHT_STATUS_CONFIG[statusKey] ?? FLIGHT_STATUS_CONFIG["unknown"];
   const hasLanded = statusKey === "landed";
   const canConfirm = isActivePickup(normalized.pickupResolution) && !pickup.guest_landed_at;
 
@@ -306,7 +306,7 @@ export function GuestFlightTracker({ bookingId, guestName }: Props) {
                 intlFlight={pickup.international_flight_number}
                 finalFlight={finalFlight}
                 leg={radarLeg}
-                statusLabel={`${statusCfg.emoji} ${statusCfg.label}`}
+                statusLabel={`${statusCfg!.emoji} ${statusCfg!.label}`}
                 etaLabel={etaLabel}
                 delayMinutes={tracking?.delay_minutes ?? null}
                 gate={tracking?.gate ?? null}

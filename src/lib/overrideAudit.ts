@@ -50,14 +50,14 @@ export interface LogOverrideInput {
   roomId?: string | null;
   beforeState?: Record<string, unknown> | null;
   afterState?: Record<string, unknown> | null;
-  reason?: string | null;
+  reason?: string | null | undefined;
   /**
    * Only pass "system" / "automation" for non-human actions. Human overrides
    * leave this undefined so the database derives human_admin vs staff_user
    * from the signed-in user's role.
    */
   source?: Extract<OverrideSource, "system" | "automation">;
-  metadata?: Record<string, unknown> | null;
+  metadata?: Record<string, unknown> | null | undefined;
 }
 
 /** Job roles in words a human reads. */

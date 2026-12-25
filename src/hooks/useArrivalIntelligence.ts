@@ -78,7 +78,7 @@ export function useArrivalConflicts(bookingId?: string, openOnly = true) {
 export function useResolveArrivalConflict() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, resolution, note }: { id: string; resolution: "kept_existing" | "accepted_incoming" | "manual_entry" | "not_applicable"; note?: string }) => {
+    mutationFn: async ({ id, resolution, note }: { id: string; resolution: "kept_existing" | "accepted_incoming" | "manual_entry" | "not_applicable"; note?: string | undefined }) => {
       const { data: auth } = await supabase.auth.getUser();
       const { error } = await supabase
         .from("arrival_conflicts")

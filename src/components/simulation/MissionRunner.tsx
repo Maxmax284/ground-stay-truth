@@ -197,7 +197,7 @@ export function MissionRunner() {
   const allComplete = completedMissions.length === MISSIONS.length;
 
   if (allComplete && !active) {
-    return <TrophyScreen onReplay={() => startMission(MISSIONS[0])} />;
+    return <TrophyScreen onReplay={() => startMission(MISSIONS[0]!)} />;
   }
 
   return (

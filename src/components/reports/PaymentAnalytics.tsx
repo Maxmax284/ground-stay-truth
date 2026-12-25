@@ -121,7 +121,7 @@ const PaymentAnalytics = () => {
                   <Pie data={methodDistribution} dataKey="count" nameKey="method" cx="50%" cy="50%" outerRadius={80}
                     label={({ method, count }) => `${method}: ${count}`} labelLine={false}>
                     {methodDistribution.map((entry) => (
-                      <Cell key={entry.method} fill={METHOD_COLORS[entry.method] ?? METHOD_COLORS.unknown} />
+                      <Cell key={entry.method} fill={METHOD_COLORS[entry.method] ?? METHOD_COLORS["unknown"]} />
                     ))}
                   </Pie>
                   <Tooltip contentStyle={{ borderRadius: "0.5rem", fontSize: "0.8rem" }} />

@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCreateMaintenanceBlock } from "@/hooks/useMaintenanceBlocks";
 import type { Unit } from "@/hooks/useUnits";
 
-interface MaintenanceBlockDialogProps { open: boolean; onOpenChange: (open: boolean) => void; units: Unit[]; defaultUnitId?: string; defaultDate?: string; }
+interface MaintenanceBlockDialogProps { open: boolean; onOpenChange: (open: boolean) => void; units: Unit[]; defaultUnitId?: string | undefined; defaultDate?: string; }
 
 export function MaintenanceBlockDialog({ open, onOpenChange, units, defaultUnitId, defaultDate }: MaintenanceBlockDialogProps) {
   const { t } = useTranslation();

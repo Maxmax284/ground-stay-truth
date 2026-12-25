@@ -56,8 +56,8 @@ describe("airportGuidance", () => {
   });
 
   it("flags an entry nobody has checked in six months", () => {
-    const bkk = CURATED_AIRPORTS.BKK;
-    expect(isGuidanceStale(bkk, new Date(`${bkk.lastReviewed}T00:00:00Z`))).toBe(false);
-    expect(isGuidanceStale(bkk, new Date("2030-01-01T00:00:00Z"))).toBe(true);
+    const bkk = CURATED_AIRPORTS["BKK"];
+    expect(isGuidanceStale(bkk!, new Date(`${bkk!.lastReviewed}T00:00:00Z`))).toBe(false);
+    expect(isGuidanceStale(bkk!, new Date("2030-01-01T00:00:00Z"))).toBe(true);
   });
 });

@@ -12,7 +12,7 @@ interface WebhookStatus {
   pending_update_count?: number;
   last_error_message?: string | null;
   last_error_date?: number | null;
-  error?: string;
+  error?: string | undefined;
 }
 
 export function TelegramWebhookControl() {

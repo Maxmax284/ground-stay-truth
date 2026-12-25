@@ -66,7 +66,7 @@ export function TrainingPackagesManager() {
   );
 }
 
-function CreatePackageDialog({ onCreate }: { onCreate: (pkg: { name: string; description?: string; duration_days: number; price: number }) => void }) {
+function CreatePackageDialog({ onCreate }: { onCreate: (pkg: { name: string; description?: string | undefined; duration_days: number; price: number }) => void }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [days, setDays] = useState("7");

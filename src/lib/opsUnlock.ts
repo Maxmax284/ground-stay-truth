@@ -74,7 +74,7 @@ async function call(action: string, payload: Record<string, unknown> = {}): Prom
       /* fall through to generic message */
     }
     const err = new Error(code || error.message || "Ops passcode request failed");
-    (err as Error & { code?: string; lockedOutUntil?: string | null }).code = code;
+    (err as Error & { code?: string | undefined; lockedOutUntil?: string | null }).code = code;
     (err as Error & { lockedOutUntil?: string | null }).lockedOutUntil = lockedOutUntil;
     throw err;
   }
@@ -83,12 +83,12 @@ async function call(action: string, payload: Record<string, unknown> = {}): Prom
 
 function toStatus(raw: RawResponse): OpsPasscodeStatus {
   return {
-    configured: !!raw.configured,
-    unlocked: !!raw.unlocked,
-    gateOpen: !!raw.gate_open,
-    expiresAt: (raw.expires_at as string) ?? null,
-    lockedOutUntil: (raw.locked_out_until as string) ?? null,
-    updatedAt: (raw.updated_at as string) ?? null,
+    configured: !!raw["configured"],
+    unlocked: !!raw["unlocked"],
+    gateOpen: !!raw["gate_open"],
+    expiresAt: (raw["expires_at"] as string) ?? null,
+    lockedOutUntil: (raw["locked_out_until"] as string) ?? null,
+    updatedAt: (raw["updated_at"] as string) ?? null,
   };
 }
 
@@ -104,7 +104,7 @@ export async function unlockOps(code: string): Promise<OpsPasscodeStatus> {
     throw new Error("This device is not approved for admin access. Approve it in Security Operations first.");
   }
   const raw = await call("unlock", { code });
-  if (typeof raw.token === "string" && raw.token) setOpsUnlockToken(raw.token);
+  if (typeof raw["token"] === "string" && raw["token"]) setOpsUnlockToken(raw["token"]);
   return toStatus(raw);
 }
 

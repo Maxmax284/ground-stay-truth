@@ -88,7 +88,7 @@ export type RecommendationInput = Partial<LocalRecommendation> & {
 export function useSaveLocalRecommendation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, values }: { id?: string; values: RecommendationInput }) => {
+    mutationFn: async ({ id, values }: { id?: string | undefined; values: RecommendationInput }) => {
       const payload = { ...values, updated_at: new Date().toISOString() };
       if (id) {
         const { error } = await supabase.from("local_recommendations").update(payload).eq("id", id);

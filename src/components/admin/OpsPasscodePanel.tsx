@@ -70,7 +70,7 @@ export function OpsPasscodePanel() {
       refresh();
       attempts.refetch();
     } catch (e) {
-      const err = e as Error & { code?: string };
+      const err = e as Error & { code?: string | undefined };
       toast.error(
         err.code === "wrong_current_code" ? "Current code is wrong" : "Could not save the code",
       );
@@ -91,7 +91,7 @@ export function OpsPasscodePanel() {
       setCurrentCode("");
       refresh();
     } catch (e) {
-      const err = e as Error & { code?: string };
+      const err = e as Error & { code?: string | undefined };
       toast.error(
         err.code === "wrong_current_code" ? "Current code is wrong" : "Could not remove the gate",
       );

@@ -17,7 +17,7 @@ export interface RejectionReport {
   attemptedAmount: number;
   /** Raw error/code from the guard or the database. */
   error: unknown;
-  method?: string | null;
+  method?: string | null | undefined;
   sourceChannel?: string | null;
   /** Which guard tripped: the client mirror or the database. */
   origin?: "client_guard" | "server";

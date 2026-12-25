@@ -28,7 +28,7 @@ export function TestimonialSection() {
     if (!reviews?.length) return null;
     const avg = reviews.reduce((s, r) => s + r.rating, 0) / reviews.length;
     const dist = [0, 0, 0, 0, 0];
-    reviews.forEach((r) => { if (r.rating >= 1 && r.rating <= 5) dist[r.rating - 1]++; });
+    reviews.forEach((r) => { if (r.rating >= 1 && r.rating <= 5) dist[r.rating - 1]!++; });
     return { avg: Math.round(avg * 10) / 10, count: reviews.length, dist };
   }, [reviews]);
 
@@ -51,7 +51,7 @@ export function TestimonialSection() {
       {stats && stats.count >= 3 && (
         <div className="max-w-xs mx-auto space-y-1">
           {[5, 4, 3, 2, 1].map((star) => (
-            <RatingBar key={star} star={star} count={stats.dist[star - 1]} total={stats.count} />
+            <RatingBar key={star} star={star} count={stats.dist[star - 1]!} total={stats.count} />
           ))}
         </div>
       )}

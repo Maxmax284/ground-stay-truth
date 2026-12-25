@@ -3,7 +3,7 @@ import {
   NATIONAL_CONTACTS, SAMUI_HOSPITALS, SOURCES_CHECKED_LABEL, JELLYFISH_SOURCE, type ContactRecord,
 } from "@/content/theRockEmergency";
 
-function CallLink({ display, tel, note, big }: { display: string; tel: string; note?: string; big?: boolean }) {
+function CallLink({ display, tel, note, big }: { display: string; tel: string; note?: string | undefined; big?: boolean | undefined }) {
   return (
     <a
       href={`tel:${tel}`}

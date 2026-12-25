@@ -14,12 +14,12 @@
  * so route guards can't bounce the user to the dashboard mid-reset.
  */
 export type RecoveryPayload = {
-  access_token?: string;
-  refresh_token?: string;
-  code?: string;
-  token_hash?: string;
-  error?: string;
-  error_description?: string;
+  access_token?: string | undefined;
+  refresh_token?: string | undefined;
+  code?: string | undefined;
+  token_hash?: string | undefined;
+  error?: string | undefined;
+  error_description?: string | undefined;
 };
 
 const KEY = "lmt_recovery_payload";
@@ -103,8 +103,8 @@ export function buildRecoveryLink(
 
   if (kind === "hash") {
     const hash = new URLSearchParams({
-      access_token: params.access_token ?? "",
-      refresh_token: params.refresh_token ?? "",
+      access_token: params["access_token"] ?? "",
+      refresh_token: params["refresh_token"] ?? "",
       token_type: "bearer",
       type: "recovery",
     });
@@ -112,20 +112,20 @@ export function buildRecoveryLink(
   }
 
   if (kind === "pkce") {
-    return `${base}?${new URLSearchParams({ code: params.code ?? "" }).toString()}`;
+    return `${base}?${new URLSearchParams({ code: params["code"] ?? "" }).toString()}`;
   }
 
   if (kind === "token_hash") {
     return `${base}?${new URLSearchParams({
-      token_hash: params.token_hash ?? "",
+      token_hash: params["token_hash"] ?? "",
       type: "recovery",
     }).toString()}`;
   }
 
   return `${base}#${new URLSearchParams({
-    error: params.error ?? "access_denied",
-    error_code: params.error_code ?? "otp_expired",
-    error_description: params.error_description ?? "Email link is invalid or has expired",
+    error: params["error"] ?? "access_denied",
+    error_code: params["error_code"] ?? "otp_expired",
+    error_description: params["error_description"] ?? "Email link is invalid or has expired",
   }).toString()}`;
 }
 

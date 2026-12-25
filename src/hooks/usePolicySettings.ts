@@ -55,7 +55,7 @@ export function useUpdatePolicySetting() {
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from("policy_settings")
-        .update({ value, updated_by: user?.id ?? null })
+        .update({ value: value!, updated_by: user?.id ?? null })
         .eq("id", id)
         .select()
         .single();

@@ -32,7 +32,7 @@ export interface InternalFenrirEvent {
   event_type: string;
   severity: FenrirSeverity;
   confidence_score?: number;
-  user_email?: string;
+  user_email?: string | undefined;
   details?: Record<string, unknown>;
   source_ip?: string;
   timestamp?: string;
@@ -51,7 +51,7 @@ interface DispatchDeps {
 export async function sendFenrirSecurityEvent(
   event: InternalFenrirEvent,
   { supabase, environment = "staging", correlationId }: DispatchDeps,
-): Promise<{ status: "sent" | "logged" | "rejected" | "skipped"; reason?: string }> {
+): Promise<{ status: "sent" | "logged" | "rejected" | "skipped"; reason?: string | undefined }> {
   try {
     const dotted = FENRIR_EVENT_MAP[event.event_type];
     if (!dotted) {

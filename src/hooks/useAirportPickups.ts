@@ -203,7 +203,7 @@ export async function logPickupAction(params: {
   action: string;
   fromStatus?: string | null;
   toStatus?: string | null;
-  note?: string | null;
+  note?: string | null | undefined;
 }) {
   const { data: { user } } = await supabase.auth.getUser();
   await supabase.from("stay_support_log").insert({

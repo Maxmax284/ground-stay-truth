@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +47,7 @@ import { useBookingReadiness, type BookingReadiness } from "@/hooks/useBookingRe
 import { BookingReadinessRow } from "@/components/BookingReadinessRow";
 
 /** Small ID-document indicator for the bookings list. Advisory only. */
-function DocumentFlagBadge({ status }: { status?: DocumentReviewStatus }) {
+function DocumentFlagBadge({ status }: { status?: DocumentReviewStatus | undefined }) {
   if (!status) return null;
   const label = status === "uploaded" ? "ID uploaded — needs review" : REVIEW_STATUS_LABELS[status];
   const tone =
@@ -104,7 +104,7 @@ function BookingStatusBadge({ booking }: { booking: any }) {
 }
 
 
-function BookingCard({ booking, onClick, onExtend, onRecordPayment, discountFlag, readiness }: { booking: any; onClick: () => void; onExtend?: (b: any) => void; onRecordPayment?: (b: any) => void; discountFlag?: any; readiness?: BookingReadiness }) {
+function BookingCard({ booking, onClick, onExtend, onRecordPayment, discountFlag, readiness }: { booking: any; onClick: () => void; onExtend?: ((b: any) => void) | undefined; onRecordPayment?: ((b: any) => void) | undefined; discountFlag?: any; readiness?: BookingReadiness | undefined }) {
   const { t } = useTranslation();
   const { data: cardPolicies } = usePolicySettings();
   const cardDeadline = getBookingDeadline(booking, cardPolicies as any);

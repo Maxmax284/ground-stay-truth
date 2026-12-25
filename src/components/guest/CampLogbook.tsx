@@ -13,11 +13,11 @@ export function CampLogbook({ booking, completed }: { booking: any | null; compl
   const state = booking.state as string;
   const stamps: Stamp[] = [
     { key: "radar", label: "Radar acquired", sub: "Travel locked in", shape: "rect",
-      inked: !!(d.flight_number || d.arrival_type || d.confirmed_airport) },
+      inked: !!(d["flight_number"] || d["arrival_type"] || d["confirmed_airport"]) },
     { key: "gate", label: "Ring gate entered", sub: "Arrived at camp", shape: "round",
       inked: ["checked_in", "completed"].includes(state) },
     { key: "customs", label: "Immigration cleared", sub: "TM30 filed", shape: "box",
-      inked: !!d.tm30?.confirmed_at },
+      inked: !!d["tm30"]?.confirmed_at },
     { key: "veteran", label: "Camp veteran", sub: "Full slate", shape: "seal",
       inked: completed || state === "completed" },
   ];

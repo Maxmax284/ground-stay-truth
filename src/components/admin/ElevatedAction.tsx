@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 interface ElevatedActionProps {
   children: ReactNode;
   /** What this control does, e.g. "Cancel a paid booking". Shown in the tooltip. */
-  label?: string;
+  label?: string | undefined;
   className?: string;
 }
 
@@ -62,7 +62,7 @@ export function ElevatedAction({ children, label, className }: ElevatedActionPro
  * Useful for admin-only controls that should appear for the borrowed window
  * and vanish the moment it lapses.
  */
-export function ElevatedOnly({ children, label }: { children: ReactNode; label?: string }) {
+export function ElevatedOnly({ children, label }: { children: ReactNode; label?: string | undefined }) {
   const { isActive } = useMyElevation();
   if (!isActive) return null;
   return <ElevatedAction label={label}>{children}</ElevatedAction>;

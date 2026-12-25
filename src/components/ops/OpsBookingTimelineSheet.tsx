@@ -51,7 +51,7 @@ export function OpsBookingTimelineSheet({
     enabled: !!bookingId && open,
     queryFn: async (): Promise<TimelineEvent[]> => {
       const { data, error } = await supabase.rpc("get_booking_operational_timeline", {
-        _booking_id: bookingId,
+        _booking_id: bookingId!,
       });
       if (error) throw error;
       return (data ?? []) as TimelineEvent[];
