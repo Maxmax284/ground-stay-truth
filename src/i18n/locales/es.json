@@ -77,7 +77,8 @@
     "haveAccount": "¿Ya tienes cuenta?",
     "yourName": "Tu nombre",
     "emailPlaceholder": "tu@ejemplo.com",
-    "passwordPlaceholder": "••••••••",
+    "passwordPlaceholder": "Ingresa tu contraseña",
+    "newPasswordPlaceholder": "Al menos 6 caracteres",
     "groundStay": "LMT CampStay"
   },
   "staffAuth": {

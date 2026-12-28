@@ -135,6 +135,7 @@ const GuestAuth = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder={t("auth.yourName")}
+                    autoComplete="name"
                     required={!isLogin}
                   />
                 </div>
@@ -147,6 +148,7 @@ const GuestAuth = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t("auth.emailPlaceholder")}
+                  autoComplete="email"
                   required
                 />
               </div>
@@ -168,7 +170,8 @@ const GuestAuth = () => {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t("auth.passwordPlaceholder")}
+                  placeholder={isLogin ? t("auth.passwordPlaceholder") : t("auth.newPasswordPlaceholder")}
+                  autoComplete={isLogin ? "current-password" : "new-password"}
                   required
                   minLength={6}
                 />
@@ -193,7 +196,7 @@ const GuestAuth = () => {
                 </div>
               )}
               <Button type="submit" className="w-full" disabled={submitting || (!isLogin && !consentChecked)}>
-                {submitting ? t("common.pleaseWait") : isLogin ? t("auth.signIn") : t("guestAuth.createAccount")}
+                {submitting ? t("common.pleaseWait") : isLogin ? t("auth.signIn") : t("auth.createYourAccount")}
               </Button>
             </form>
             <div className="mt-4 text-center text-sm text-muted-foreground">

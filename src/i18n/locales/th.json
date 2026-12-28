@@ -98,7 +98,8 @@
     "haveAccount": "มีบัญชีอยู่แล้ว?",
     "yourName": "ชื่อของคุณ",
     "emailPlaceholder": "you@example.com",
-    "passwordPlaceholder": "••••••••",
+    "passwordPlaceholder": "กรอกรหัสผ่านของคุณ",
+    "newPasswordPlaceholder": "อย่างน้อย 6 ตัวอักษร",
     "groundStay": "LMT CampStay"
   },
   "staffAuth": {

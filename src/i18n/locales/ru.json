@@ -77,7 +77,8 @@
     "haveAccount": "Уже есть аккаунт?",
     "yourName": "Ваше имя",
     "emailPlaceholder": "вы@пример.com",
-    "passwordPlaceholder": "••••••••",
+    "passwordPlaceholder": "Введите пароль",
+    "newPasswordPlaceholder": "Не менее 6 символов",
     "groundStay": "LMT CampStay"
   },
   "staffAuth": {

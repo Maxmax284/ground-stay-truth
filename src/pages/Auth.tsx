@@ -107,6 +107,7 @@ const Auth = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t("auth.emailPlaceholder")}
+                  autoComplete="email"
                   required
                 />
               </div>
@@ -128,6 +129,7 @@ const Auth = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t("auth.passwordPlaceholder")}
+                  autoComplete="current-password"
                   required
                   minLength={6}
                 />

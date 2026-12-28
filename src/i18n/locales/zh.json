@@ -77,7 +77,8 @@
     "haveAccount": "已有账户？",
     "yourName": "您的姓名",
     "emailPlaceholder": "you@example.com",
-    "passwordPlaceholder": "••••••••",
+    "passwordPlaceholder": "输入您的密码",
+    "newPasswordPlaceholder": "至少 6 个字符",
     "groundStay": "LMT CampStay"
   },
   "staffAuth": {

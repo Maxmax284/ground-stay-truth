@@ -77,7 +77,8 @@
     "haveAccount": "すでにアカウントをお持ちですか？",
     "yourName": "お名前",
     "emailPlaceholder": "you@example.com",
-    "passwordPlaceholder": "••••••••",
+    "passwordPlaceholder": "パスワードを入力",
+    "newPasswordPlaceholder": "6文字以上",
     "groundStay": "LMT CampStay"
   },
   "staffAuth": {
