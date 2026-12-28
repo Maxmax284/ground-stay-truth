@@ -18,12 +18,20 @@ export const SUPPORTED_LANGUAGES = [
 
 export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number]["code"];
 
-// The server has no saved language; the browser reads the guest's last choice.
-const savedLang = typeof window !== "undefined" ? localStorage.getItem("gs-language") || "en" : "en";
+function readSavedLanguage(): string {
+  if (typeof window === "undefined") return "en";
+  try {
+    return localStorage.getItem("gs-language") || "en";
+  } catch {
+    return "en";
+  }
+}
 
+// Start in English so SSR and initial client hydration match; syncSavedLanguage()
+// applies the visitor's stored choice after mount inside a try/catch.
 i18n.use(initReactI18next).init({
   resources: { en: { translation: en } },
-  lng: savedLang,
+  lng: "en",
   fallbackLng: "en",
   interpolation: { escapeValue: false },
   // Safety net: a key missing everywhere must never render as a raw path.
@@ -49,14 +57,23 @@ async function loadLanguage(code: string) {
   }
 }
 
-// Load saved language on init
-if (savedLang !== "en") loadLanguage(savedLang);
+export async function syncSavedLanguage() {
+  const saved = readSavedLanguage();
+  if (saved !== "en" && saved !== i18n.language) {
+    await loadLanguage(saved);
+    await i18n.changeLanguage(saved);
+  }
+}
 
 // Re-export a helper to change language
 export async function changeLanguage(code: string) {
   await loadLanguage(code);
   await i18n.changeLanguage(code);
-  localStorage.setItem("gs-language", code);
+  try {
+    localStorage.setItem("gs-language", code);
+  } catch {
+    /* private mode or blocked storage — ignore */
+  }
 }
 
 export default i18n;

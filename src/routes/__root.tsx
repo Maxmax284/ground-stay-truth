@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -12,26 +12,21 @@ import { ThemeProvider } from "next-themes";
 import { HelmetProvider } from "react-helmet-async";
 
 // ported from main.tsx — i18n must be initialised before any page renders.
-import "@/i18n";
+import { syncSavedLanguage } from "@/i18n";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { ForegroundNotificationBanner } from "@/components/ForegroundNotificationBanner";
-import { AIFocusHighlighter } from "@/components/ai/AIFocusHighlighter";
-import { AIRouteFocusTracker } from "@/components/ai/AIRouteFocusTracker";
-import { SpotlightLayer } from "@/components/ai/SpotlightLayer";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import { AuthProvider } from "@/hooks/useAuth";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { RolePreviewProvider } from "@/hooks/useRolePreview";
 import { LanguagePreferenceSync } from "@/hooks/useLanguagePreference";
 import { PropertyProvider } from "@/hooks/useProperty";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import NotFound from "@/pages/NotFound";
 
-const OG_IMAGE =
-  "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0ed4b6e2-c8f3-47e6-9434-7b89b2c41eea?Expires=1771146806&GoogleAccessId=go-api-on-aws%40gpt-engineer-390607.iam.gserviceaccount.com&Signature=LsE9DDwynK%2Bc7i83mLapF2bjMCSY4zDTUOnT4dgav0YrY6C4oHvUb6yMhlemNB%2BJzTZ7fsRU5SyS1V7tNUeB7KUIq8yZmC3hHdF9dQzAK4zNYaHyp6UHolHDJzUDBHG3lUl0YMbTYsUvE%2BShslIGV%2BRbl7660tfX0XE4fhTHn9N%2BewGv7klbonhVc0zX0MyRUqbqLUdPogyIDJbxlCksBFofxEvjhoUEpz42tAhEAE%2FhFTo8tCX2VrwIxlICqTDDRnRxDqoSG8eoJHUht8XErlqcEq2gADB%2B5uOPypdQjrYn0wLnrXMdaN8L532%2BTImd41710kmKPzHKbZfzY%2Buzmg%3D%3D";
+const AuthenticatedShellOverlays = lazy(() => import("@/components/AuthenticatedShellOverlays"));
 
 const ORGANISATION_JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
@@ -84,10 +79,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "LMT CampStay" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:image", content: OG_IMAGE },
       { property: "og:title", content: "LMT CampStay — Official Lamai Muay Thai Accommodation" },
       { name: "twitter:title", content: "LMT CampStay — Official Lamai Muay Thai Accommodation" },
       {
@@ -194,9 +187,23 @@ function usePushWorker() {
   }, []);
 }
 
+function AuthenticatedOverlaysGate() {
+  const { user } = useAuth();
+  if (!user) return null;
+  return (
+    <Suspense fallback={null}>
+      <AuthenticatedShellOverlays />
+    </Suspense>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   usePushWorker();
+
+  useEffect(() => {
+    void syncSavedLanguage();
+  }, []);
 
   return (
     <ErrorBoundary>
@@ -216,10 +223,7 @@ function RootComponent() {
                     <Toaster />
                     <Sonner />
 
-                    <ForegroundNotificationBanner />
-                    <AIFocusHighlighter />
-                    <AIRouteFocusTracker />
-                    <SpotlightLayer />
+                    <AuthenticatedOverlaysGate />
 
                     <Outlet />
                   </PropertyProvider>
