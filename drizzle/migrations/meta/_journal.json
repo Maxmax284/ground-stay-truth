@@ -358,6 +358,13 @@
       "when": 1798099054637,
       "tag": "0050_assign_unit_respects_room_moves",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798466614837,
+      "tag": "0051_block_public_sandbox_bookings",
+      "breakpoints": true
     }
   ]
 }

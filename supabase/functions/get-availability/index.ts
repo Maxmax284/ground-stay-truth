@@ -154,6 +154,16 @@ Deno.serve(async (req) => {
       .maybeSingle();
     const currencySymbol = currencyRow?.value ? String(currencyRow.value).replace(/^"|"$/g, "") : "฿";
 
+    // Never expose practice/sandbox properties, rooms, or room types publicly.
+    const { data: liveProps, error: lpErr } = await supabase
+      .from("properties")
+      .select("id, name, slug, operational_mode")
+      .eq("is_active", true)
+      .eq("is_sandbox", false)
+      .order("name");
+    if (lpErr) throw lpErr;
+    const livePropertyIds = (liveProps ?? []).map((p: any) => p.id);
+
     // MODE: Return room types (unit groups) with representative info
     if (mode === "groups") {
       const { data: groups, error: gErr } = await supabase
@@ -163,18 +173,23 @@ Deno.serve(async (req) => {
         .order("sort_order");
       if (gErr) throw gErr;
 
-      const { data: units, error: uErr } = await supabase
-        .from("units")
-        .select("id, group_id, base_price, capacity, min_nights, amenities, photos, cleaning_fee, weekend_price, description")
-        .eq("is_active", true)
-        .order("sort_order");
+      const { data: units, error: uErr } = livePropertyIds.length
+        ? await supabase
+            .from("units")
+            .select("id, group_id, base_price, capacity, min_nights, amenities, photos, cleaning_fee, weekend_price, description")
+            .eq("is_active", true)
+            .in("property_id", livePropertyIds)
+            .order("sort_order")
+        : { data: [], error: null };
       if (uErr) throw uErr;
 
       const today = campToday();
       const rooms = await loadRoomRanges(supabase, (units ?? []).map((u: any) => u.id), today);
 
-      const roomTypes = (groups ?? []).map((g: any) => {
-        const allGroupUnits = (units ?? []).filter((u: any) => u.group_id === g.id);
+      const roomTypes = (groups ?? [])
+        .filter((g: any) => (units ?? []).some((u: any) => u.group_id === g.id))
+        .map((g: any) => {
+          const allGroupUnits = (units ?? []).filter((u: any) => u.group_id === g.id);
         // Count only rooms guests can actually be given (not under renovation).
         const groupUnits = allGroupUnits.filter((u: any) => !rooms.outOfService(u.id));
         const rep = groupUnits[0] ?? allGroupUnits[0];
@@ -200,12 +215,15 @@ Deno.serve(async (req) => {
 
     // MODE: Single unit by ID (existing behavior)
     if (unitId) {
-      const { data: unit, error: unitError } = await supabase
-        .from("units")
-        .select("id, name, description, capacity, base_price, weekend_price, cleaning_fee, min_nights, amenities, photos")
-        .eq("id", unitId)
-        .eq("is_active", true)
-        .maybeSingle();
+      const { data: unit, error: unitError } = livePropertyIds.length
+        ? await supabase
+            .from("units")
+            .select("id, name, description, capacity, base_price, weekend_price, cleaning_fee, min_nights, amenities, photos")
+            .eq("id", unitId)
+            .eq("is_active", true)
+            .in("property_id", livePropertyIds)
+            .maybeSingle()
+        : { data: null, error: null };
 
       if (unitError) throw unitError;
       if (!unit) {
@@ -227,12 +245,15 @@ Deno.serve(async (req) => {
 
     // MODE: Group availability - blocked dates across all units in group
     if (groupId) {
-      const { data: groupUnits, error: guErr } = await supabase
-        .from("units")
-        .select("id, name, description, capacity, base_price, weekend_price, cleaning_fee, min_nights, amenities, photos")
-        .eq("group_id", groupId)
-        .eq("is_active", true)
-        .order("sort_order");
+      const { data: groupUnits, error: guErr } = livePropertyIds.length
+        ? await supabase
+            .from("units")
+            .select("id, name, description, capacity, base_price, weekend_price, cleaning_fee, min_nights, amenities, photos")
+            .eq("group_id", groupId)
+            .eq("is_active", true)
+            .in("property_id", livePropertyIds)
+            .order("sort_order")
+        : { data: [], error: null };
       if (guErr) throw guErr;
 
       const rep = groupUnits?.[0];
@@ -277,28 +298,28 @@ Deno.serve(async (req) => {
     // All active units with property + group info (group_id lets the client
     // collapse sibling rooms into a single "X available" card to prevent the
     // appearance of duplicate listings).
-    const { data: units, error } = await supabase
-      .from("units")
-      .select("id, name, description, capacity, base_price, weekend_price, cleaning_fee, min_nights, amenities, photos, property_id, group_id, sort_order, listing_category, region")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true, nullsFirst: false })
-      .order("base_price", { ascending: true });
+    const { data: units, error } = livePropertyIds.length
+      ? await supabase
+          .from("units")
+          .select("id, name, description, capacity, base_price, weekend_price, cleaning_fee, min_nights, amenities, photos, property_id, group_id, sort_order, listing_category, region")
+          .eq("is_active", true)
+          .in("property_id", livePropertyIds)
+          .order("sort_order", { ascending: true, nullsFirst: false })
+          .order("base_price", { ascending: true })
+      : { data: [], error: null };
 
     if (error) throw error;
 
-    // Fetch active properties for labeling
-    const { data: properties } = await supabase
-      .from("properties")
-      .select("id, name, slug, operational_mode")
-      .eq("is_active", true)
-      .order("name");
+    const properties = liveProps ?? [];
 
     // Fetch active groups so the client can show group display name + count
-    const { data: groups } = await supabase
+    const { data: allGroups } = await supabase
       .from("unit_groups")
       .select("id, name, sort_order")
       .eq("is_active", true)
       .order("sort_order");
+    const liveGroupIds = new Set((units ?? []).map((u: any) => u.group_id).filter(Boolean));
+    const groups = (allGroups ?? []).filter((g: any) => liveGroupIds.has(g.id));
 
     // Flag rooms closed for renovation so the page doesn't count them as
     // rooms a guest could be given.
