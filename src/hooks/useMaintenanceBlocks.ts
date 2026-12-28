@@ -48,7 +48,13 @@ export function useCreateMaintenanceBlock() {
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from("maintenance_blocks")
-        .insert({ ...block, created_by: user?.id ?? null })
+        .insert({
+          unit_id: block.unit_id,
+          start_date: block.start_date,
+          end_date: block.end_date,
+          reason: block.reason ?? null,
+          created_by: user?.id ?? null,
+        })
         .select()
         .single();
       if (error) throw error;

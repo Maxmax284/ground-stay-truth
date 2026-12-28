@@ -98,12 +98,12 @@ export function MfaPolicyForm() {
         if (existing) {
           await supabase
             .from("policy_settings")
-            .update({ value: value as any, updated_by: user?.id })
+            .update({ value: value as any, updated_by: user?.id ?? null })
             .eq("id", existing.id);
         } else {
           await supabase
             .from("policy_settings")
-            .insert({ key: f.key, value: value as any, updated_by: user?.id });
+            .insert({ key: f.key, value: value as any, updated_by: user?.id ?? null });
         }
       }
       logAudit.mutate({

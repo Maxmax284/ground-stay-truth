@@ -106,7 +106,7 @@ export function ComplianceCenter() {
       await supabase.rpc("log_staff_audit_event", {
         _event_type: "data_export_requested",
         _severity: "medium",
-        _actor_id: user?.id,
+        ...(user?.id ? { _actor_id: user.id } : {}),
         _target_user_id: targetId,
         _reason: "GDPR/PDPA data subject access request",
         _metadata: { email },
@@ -244,7 +244,7 @@ export function ComplianceCenter() {
                           await supabase.rpc("log_staff_audit_event", {
                             _event_type: "account_deleted",
                             _severity: "high",
-                            _actor_id: user?.id,
+                            ...(user?.id ? { _actor_id: user.id } : {}),
                             _target_user_id: targetId,
                             _reason: "GDPR/PDPA erasure request",
                             _metadata: { email },

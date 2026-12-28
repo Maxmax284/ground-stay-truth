@@ -106,9 +106,9 @@ async function logSupportAction(params: {
     request_type: params.request_type,
     request_id: params.request_id,
     action: params.action,
-    from_status: params.from_status,
-    to_status: params.to_status,
-    note: params.note,
+    from_status: params.from_status ?? null,
+    to_status: params.to_status ?? null,
+    note: params.note ?? null,
     change_type: params.change_type ?? "normal",
     changed_by: user?.id ?? null,
   });

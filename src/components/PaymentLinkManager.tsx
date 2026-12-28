@@ -204,7 +204,7 @@ export function PaymentLinkManager({ bookingId }: PaymentLinkManagerProps) {
           payment_link_id: linkId,
           booking_id: bookingId,
           event_type: "copied",
-          actor_id: (await supabase.auth.getUser()).data.user?.id,
+          actor_id: (await supabase.auth.getUser()).data.user?.id ?? null,
           actor_role: "staff",
           context: {},
         });

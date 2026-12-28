@@ -54,7 +54,7 @@ export function VapidKeySettings() {
           key: "vapid_public_key",
           value: JSON.stringify(publicKey.trim()),
           description: "VAPID public key for Web Push notifications",
-          updated_by: user?.id,
+          updated_by: user?.id ?? null,
         },
         { onConflict: "key" }
       );

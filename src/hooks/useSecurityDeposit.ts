@@ -47,9 +47,24 @@ export function useUpdateSecurityDeposit() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, booking_id, ...updates }: { id: string; booking_id: string; status?: string | undefined; amount_deducted?: number; deduction_reason?: string | undefined; notes?: string | undefined; inspected_by?: string | undefined; released_by?: string | undefined }) => {
-      const payload: Record<string, any> = { ...updates };
-      if (updates.status === "inspected") payload["inspected_at"] = new Date().toISOString();
-      if (updates.status === "released" || updates.status === "deducted") payload["released_at"] = new Date().toISOString();
+      const payload: {
+        status?: string;
+        amount_deducted?: number | null;
+        deduction_reason?: string | null;
+        notes?: string | null;
+        inspected_by?: string | null;
+        released_by?: string | null;
+        inspected_at?: string | null;
+        released_at?: string | null;
+      } = {};
+      if (updates.status !== undefined) payload.status = updates.status;
+      if (updates.amount_deducted !== undefined) payload.amount_deducted = updates.amount_deducted;
+      if (updates.deduction_reason !== undefined) payload.deduction_reason = updates.deduction_reason;
+      if (updates.notes !== undefined) payload.notes = updates.notes;
+      if (updates.inspected_by !== undefined) payload.inspected_by = updates.inspected_by;
+      if (updates.released_by !== undefined) payload.released_by = updates.released_by;
+      if (updates.status === "inspected") payload.inspected_at = new Date().toISOString();
+      if (updates.status === "released" || updates.status === "deducted") payload.released_at = new Date().toISOString();
       const { data, error } = await supabase
         .from("security_deposits")
         .update(payload)

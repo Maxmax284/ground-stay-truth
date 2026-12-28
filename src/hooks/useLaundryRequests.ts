@@ -83,9 +83,9 @@ async function logSupportAction(params: {
     request_type: params.request_type,
     request_id: params.request_id,
     action: params.action,
-    from_status: params.from_status,
-    to_status: params.to_status,
-    note: params.note,
+    from_status: params.from_status ?? null,
+    to_status: params.to_status ?? null,
+    note: params.note ?? null,
     change_type: params.change_type ?? "normal",
     changed_by: user?.id ?? null,
   });
@@ -103,7 +103,13 @@ export function useCreateLaundryRequest() {
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from("laundry_requests")
-        .insert({ ...req, created_by: user?.id ?? null })
+        .insert({
+          booking_id: req.booking_id,
+          unit_id: req.unit_id,
+          bag_count: req.bag_count ?? null,
+          note: req.note ?? null,
+          created_by: user?.id ?? null,
+        })
         .select()
         .single();
       if (error) throw error;
@@ -155,6 +161,7 @@ export function useAdvanceLaundryStatus() {
         throw new Error("Cannot advance status further");
       }
       const nextStatus = LAUNDRY_STATUS_ORDER[idx + 1];
+      if (!nextStatus) throw new Error("Cannot advance status further");
 
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase

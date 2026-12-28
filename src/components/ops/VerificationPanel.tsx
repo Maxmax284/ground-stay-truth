@@ -136,7 +136,7 @@ export function VerificationPanel() {
                       void supabase.rpc("log_staff_audit_event", {
                         _event_type: `ops.verification.${p.key}`,
                         _severity: res.ok ? "info" : "warning",
-                        _actor_id: user?.id,
+                        ...(user?.id ? { _actor_id: user.id } : {}),
                         _reason: res.detail,
                         _metadata: { source: "ops_control_tower" },
                       });

@@ -96,7 +96,7 @@ export function useGuestBookings(guestKey: string | null) {
         .select("id, manual_guest_name").in("id", data.map(s => s.booking_id));
       if (nameError) throw nameError;
       const byId = new Map((names ?? []).map(s => [s.id, s.manual_guest_name]));
-      return data.map(s => ({ ...s, guest_name: byId.get(s.booking_id) }));
+      return data.map(s => ({ ...s, guest_name: byId.get(s.booking_id) ?? null }));
     },
   });
 }
@@ -130,7 +130,7 @@ export function useAddGuestNote() {
         guest_key: input.guestKey,
         guest_id: input.guestId,
         note: input.note,
-        created_by: auth.user?.id,
+        created_by: auth.user?.id ?? null,
       });
       if (error) throw error;
     },

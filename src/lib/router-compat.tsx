@@ -12,6 +12,10 @@ import {
   Link as TSLink,
   Navigate as TSNavigate,
   Outlet as TSOutlet,
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
 } from "@tanstack/react-router";
 import {
   useMemo,
@@ -227,3 +231,21 @@ export const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(function NavL
     </Link>
   );
 });
+
+/** Test helper matching React Router's <MemoryRouter initialEntries={...}>. */
+export function MemoryRouter({
+  initialEntries = ["/"],
+  children,
+}: {
+  initialEntries?: string[];
+  children?: ReactNode;
+}) {
+  const router = useMemo(() => {
+    const rootRoute = createRootRoute({ component: () => <>{children}</> });
+    return createRouter({
+      routeTree: rootRoute,
+      history: createMemoryHistory({ initialEntries }),
+    });
+  }, []);
+  return <RouterProvider router={router} />;
+}

@@ -117,7 +117,10 @@ export function useStaffPhones() {
 
   const updatePhone = useMutation({
     mutationFn: async (input: { id: string; is_active?: boolean; label?: string | undefined }) => {
-      const { id, ...rest } = input;
+      const { id, is_active, label } = input;
+      const rest: { is_active?: boolean; label?: string } = {};
+      if (is_active !== undefined) rest.is_active = is_active;
+      if (label !== undefined) rest.label = label;
       const { error } = await supabase.from("staff_phone_numbers").update(rest).eq("id", id);
       if (error) throw error;
     },

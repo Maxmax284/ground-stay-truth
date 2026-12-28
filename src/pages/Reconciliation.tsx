@@ -64,7 +64,7 @@ function useWeeklyReconciliation(week: string, propertyId: string | null | undef
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_weekly_payment_reconciliation", {
         _week_start: week,
-        _property_id: propertyId ?? undefined,
+        ...(propertyId ? { _property_id: propertyId } : {}),
       });
       if (error) throw error;
       return ((data ?? []) as unknown as ReconBooking[]).map((b) => ({

@@ -29,7 +29,11 @@ export function useCreateUnitGroup() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (group: { name: string; description?: string | undefined }) => {
-      const { data, error } = await supabase.from("unit_groups").insert(group).select().single();
+      const { data, error } = await supabase
+        .from("unit_groups")
+        .insert({ name: group.name, description: group.description ?? null })
+        .select()
+        .single();
       if (error) throw error;
       return data;
     },
@@ -41,7 +45,12 @@ export function useUpdateUnitGroup() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...updates }: { id: string; name?: string; description?: string | undefined; sort_order?: number; is_active?: boolean }) => {
-      const { data, error } = await supabase.from("unit_groups").update(updates).eq("id", id).select().single();
+      const payload: { name?: string; description?: string | null; sort_order?: number; is_active?: boolean } = {};
+      if (updates.name !== undefined) payload.name = updates.name;
+      if (updates.description !== undefined) payload.description = updates.description;
+      if (updates.sort_order !== undefined) payload.sort_order = updates.sort_order;
+      if (updates.is_active !== undefined) payload.is_active = updates.is_active;
+      const { data, error } = await supabase.from("unit_groups").update(payload).eq("id", id).select().single();
       if (error) throw error;
       return data;
     },

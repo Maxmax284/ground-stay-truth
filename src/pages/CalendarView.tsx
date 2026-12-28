@@ -69,7 +69,7 @@ const CalendarView = () => {
         .eq("id", result.bookingId)
         .single();
 
-      const updates: Record<string, unknown> = {
+      const updates = {
         check_in: result.newCheckIn,
         check_out: result.newCheckOut,
         unit_id: result.newUnitId,
@@ -109,7 +109,15 @@ const CalendarView = () => {
         action: (
           <ToastAction altText="Undo" onClick={() => {
             if (undoTimeoutRef.current) clearTimeout(undoTimeoutRef.current);
-            undoMutation.mutate(data);
+            if (data.oldCheckIn && data.oldCheckOut && data.oldUnitId) {
+              undoMutation.mutate({
+                bookingId: data.bookingId,
+                oldCheckIn: data.oldCheckIn,
+                oldCheckOut: data.oldCheckOut,
+                oldUnitId: data.oldUnitId,
+                state: data.state,
+              });
+            }
             dismiss();
           }}>
             Undo

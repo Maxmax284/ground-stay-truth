@@ -249,23 +249,30 @@ export function useDeviceActions() {
         return action;
       }
 
-      const patch: Record<string, unknown> = {};
+      const patch: {
+        status?: string;
+        approved_by?: string | null;
+        approved_at?: string | null;
+        expires_at?: string | null;
+        last_mfa_verified_at?: string | null;
+        label?: string;
+      } = {};
       if (action.kind === "approve") {
-        patch["status"] = "trusted";
-        patch["approved_by"] = user?.id ?? null;
-        patch["approved_at"] = new Date().toISOString();
-        patch["expires_at"] = computeDeviceExpiry(policy.trustDays);
-        patch["last_mfa_verified_at"] = new Date().toISOString();
+        patch.status = "trusted";
+        patch.approved_by = user?.id ?? null;
+        patch.approved_at = new Date().toISOString();
+        patch.expires_at = computeDeviceExpiry(policy.trustDays);
+        patch.last_mfa_verified_at = new Date().toISOString();
       } else if (action.kind === "revoke") {
-        patch["status"] = "revoked";
-        patch["expires_at"] = null;
+        patch.status = "revoked";
+        patch.expires_at = null;
       } else if (action.kind === "block") {
-        patch["status"] = "blocked";
-        patch["expires_at"] = null;
+        patch.status = "blocked";
+        patch.expires_at = null;
       } else if (action.kind === "unblock") {
-        patch["status"] = "pending";
+        patch.status = "pending";
       } else if (action.kind === "rename") {
-        patch["label"] = action.label.slice(0, 80);
+        patch.label = action.label.slice(0, 80);
       }
 
       const { error } = await supabase.from(TABLE).update(patch).eq("id", id);

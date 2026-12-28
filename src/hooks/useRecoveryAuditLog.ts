@@ -42,7 +42,7 @@ export function useRecoveryAuditLog() {
       failure_reason?: string | undefined;
     }) => {
       const { error } = await supabase.from("recovery_audit_log").insert([{
-        user_id: user?.id,
+        user_id: user?.id ?? null,
         user_role: role,
         action: entry.action,
         category: entry.category,

@@ -22,11 +22,12 @@ export function GuestNameEditor({ guestId, bookingId, name, account = false }: {
     : t("guestIdentity.bookingName", { defaultValue: "Guest staying in this room" });
   const mutation = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("staff_edit_guest_identity", {
-        _guest_id: account ? guestId : undefined,
-        _booking_id: account ? undefined : bookingId,
+      const args: { _full_name: string; _guest_id?: string; _booking_id?: string } = {
         _full_name: draft.trim(),
-      });
+      };
+      if (account && guestId) args._guest_id = guestId;
+      if (!account && bookingId) args._booking_id = bookingId;
+      const { error } = await supabase.rpc("staff_edit_guest_identity", args);
       if (error) throw error;
     },
     onSuccess: async () => {

@@ -98,7 +98,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     const id = simId("sim-bk");
     setData((prev) => ({
       ...prev,
-      bookings: [{ ...booking, id, created_at: new Date().toISOString().split("T")[0] }, ...prev.bookings],
+      bookings: [{ ...booking, id, created_at: new Date().toISOString().split("T")[0] ?? "" }, ...prev.bookings],
     }));
     return id;
   }, []);

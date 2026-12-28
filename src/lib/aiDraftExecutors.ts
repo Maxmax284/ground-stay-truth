@@ -12,6 +12,7 @@
  * payments, bookings, pricing, units, or anything that talks to a guest.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { defined } from "@/lib/defined";
 import { HOUSEKEEPING_STATUSES, type HousekeepingStatus } from "@/lib/statusConstants";
 import { logOverrideEvent } from "@/lib/overrideAudit";
 import type { AIDraft } from "@/hooks/useAIDrafts";
@@ -155,7 +156,7 @@ export async function executeDraft(draft: AIDraft): Promise<{ applied: true; des
 
   const { data, error } = await supabase
     .from("housekeeping_tasks")
-    .update(plan.patch)
+    .update(defined(plan.patch))
     .eq("id", plan.taskId)
     .select("id, status, assigned_to, notes, due_by, completed_at");
   if (error) throw error;

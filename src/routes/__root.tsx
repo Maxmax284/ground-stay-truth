@@ -233,7 +233,7 @@ function RootComponent() {
   );
 }
 
-function RootError({ error, reset }: { error: Error; reset: () => void }) {
+function RootError({ error, reset }: { error: unknown; reset?: () => void }) {
   const router = useRouter();
 
   useEffect(() => {
@@ -253,7 +253,7 @@ function RootError({ error, reset }: { error: Error; reset: () => void }) {
             type="button"
             onClick={() => {
               void router.invalidate();
-              reset();
+              reset?.();
             }}
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
