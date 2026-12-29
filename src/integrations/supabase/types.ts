@@ -5920,6 +5920,21 @@ export type Database = {
           status: string
         }[]
       }
+      get_public_reviews: {
+        Args: { _property_id?: string }
+        Returns: {
+          admin_response: string
+          admin_response_at: string
+          body: string
+          created_at: string
+          guest_display_name: string
+          id: string
+          rating: number
+          stay_check_in: string
+          stay_nights: number
+          title: string
+        }[]
+      }
       get_reply_latency: {
         Args: { _days?: number }
         Returns: {

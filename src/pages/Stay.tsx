@@ -177,8 +177,6 @@ export default function Stay() {
     navigate(`/auth/guest?unit=${unitId}`);
   };
 
-  const staffLoginHref = `/auth${window.location.search}`;
-
   const toggleAvailability = async (unitId: string, groupId?: string | null) => {
     if (expandedUnit === unitId) {
       setExpandedUnit(null);

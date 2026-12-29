@@ -58,22 +58,37 @@ export function getReviewTimeGate(checkOut: string): { canReview: boolean; reaso
   return { canReview: true };
 }
 
-/** Fetch approved reviews for the public /stay page — scoped to active property */
+/** What the public /stay page may show: no guest account, booking or staff notes. */
+export type PublicReview = Pick<
+  Review,
+  | "id"
+  | "rating"
+  | "title"
+  | "body"
+  | "admin_response"
+  | "admin_response_at"
+  | "guest_display_name"
+  | "stay_check_in"
+  | "stay_nights"
+  | "created_at"
+>;
+
+/**
+ * Approved reviews for the public /stay page, scoped to the active property.
+ * Goes through get_public_reviews so signed-out visitors can read them without
+ * any access to the reviews or bookings tables.
+ */
 export function useApprovedReviews() {
   const { activePropertyId } = useProperty();
   return useQuery({
     queryKey: ["reviews", "approved", activePropertyId],
     queryFn: async () => {
-      let q = supabase
-        .from("reviews" as any)
-        .select("*, bookings!inner(property_id)")
-        .eq("status", "approved")
-        .order("created_at", { ascending: false })
-        .limit(6) as any;
-      if (activePropertyId) q = q.eq("bookings.property_id", activePropertyId);
-      const { data, error } = await q;
+      const { data, error } = await (supabase.rpc as any)(
+        "get_public_reviews",
+        activePropertyId ? { _property_id: activePropertyId } : {},
+      );
       if (error) throw error;
-      return (data ?? []) as unknown as Review[];
+      return (data ?? []) as PublicReview[];
     },
   });
 }
