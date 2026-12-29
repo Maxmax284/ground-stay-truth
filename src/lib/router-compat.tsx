@@ -10,7 +10,6 @@ import {
   useRouter,
   useLinkProps,
   Link as TSLink,
-  Navigate as TSNavigate,
   Outlet as TSOutlet,
   RouterProvider,
   createMemoryHistory,
@@ -20,6 +19,8 @@ import {
 import {
   useMemo,
   useCallback,
+  useEffect,
+  useRef,
   forwardRef,
   type ComponentProps,
   type CSSProperties,
@@ -168,16 +169,26 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
 // ---------- Navigate ----------
 
 export function Navigate({ to, replace, state }: { to: string; replace?: boolean; state?: unknown }) {
-  const { pathname, search, hash } = parseTo(to);
-  return (
-    <TSNavigate
-      to={pathname as never}
-      {...(search ? { search: search as never } : {})}
-      {...(hash ? { hash } : {})}
-      {...(state !== undefined ? { state: state as never } : {})}
-      {...(replace !== undefined ? { replace } : {})}
-    />
-  );
+  const navigate = tsNavigate();
+  // TanStack's <Navigate> re-fires on every re-render because it compares the
+  // props object by identity. A redirect that re-renders while the router is
+  // still settling (a signed-out visitor landing on a protected page) then
+  // navigates forever and the tab runs out of memory. Fire once per target.
+  const firedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (firedFor.current === to) return;
+    firedFor.current = to;
+    const { pathname, search, hash } = parseTo(to);
+    void navigate({
+      to: pathname as never,
+      ...(search ? { search: search as never } : {}),
+      ...(hash ? { hash } : {}),
+      ...(state !== undefined ? { state: state as never } : {}),
+      ...(replace !== undefined ? { replace } : {}),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one redirect per target
+  }, [to]);
+  return null;
 }
 
 // ---------- Outlet ----------
