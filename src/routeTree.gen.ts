@@ -58,6 +58,9 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/
 import { Route as BookingsIdStatusRouteImport } from './routes/bookings/$id/status'
 import { Route as EmbedTypeIndexRouteImport } from './routes/embed/$type/index'
 import { Route as EmbedTypeUnitIdRouteImport } from './routes/embed/$type/$unitId'
+import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
 const Char91indexChar93Route = Char91indexChar93RouteImport.update({
   id: '/index',
@@ -304,6 +307,21 @@ const EmbedTypeUnitIdRoute = EmbedTypeUnitIdRouteImport.update({
   path: '/embed/$type/$unitId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
+  id: '/lovable/email/events',
+  path: '/lovable/email/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -354,7 +372,10 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/bookings/$id/status': typeof BookingsIdStatusRoute
   '/embed/$type/$unitId': typeof EmbedTypeUnitIdRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/embed/$type/': typeof EmbedTypeIndexRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -405,7 +426,10 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/bookings/$id/status': typeof BookingsIdStatusRoute
   '/embed/$type/$unitId': typeof EmbedTypeUnitIdRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/embed/$type': typeof EmbedTypeIndexRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -457,7 +481,10 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/bookings/$id/status': typeof BookingsIdStatusRoute
   '/embed/$type/$unitId': typeof EmbedTypeUnitIdRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/embed/$type/': typeof EmbedTypeIndexRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -510,7 +537,10 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/bookings/$id/status'
     | '/embed/$type/$unitId'
+    | '/lovable/email/events'
     | '/embed/$type/'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -561,7 +591,10 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/bookings/$id/status'
     | '/embed/$type/$unitId'
+    | '/lovable/email/events'
     | '/embed/$type'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   id:
     | '__root__'
     | '/'
@@ -612,7 +645,10 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/bookings/$id/status'
     | '/embed/$type/$unitId'
+    | '/lovable/email/events'
     | '/embed/$type/'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -664,7 +700,10 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   BookingsIdStatusRoute: typeof BookingsIdStatusRoute
   EmbedTypeUnitIdRoute: typeof EmbedTypeUnitIdRoute
+  LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   EmbedTypeIndexRoute: typeof EmbedTypeIndexRoute
+  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
+  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1012,6 +1051,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmbedTypeUnitIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/events': {
+      id: '/lovable/email/events'
+      path: '/lovable/email/events'
+      fullPath: '/lovable/email/events'
+      preLoaderRoute: typeof LovableEmailEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1064,7 +1124,10 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   BookingsIdStatusRoute: BookingsIdStatusRoute,
   EmbedTypeUnitIdRoute: EmbedTypeUnitIdRoute,
+  LovableEmailEventsRoute: LovableEmailEventsRoute,
   EmbedTypeIndexRoute: EmbedTypeIndexRoute,
+  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
+  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
